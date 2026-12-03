@@ -104,3 +104,7 @@ plot(sim_intercrop, obs = obs_intercrop)[[1]]
 ```
 
 ![](time-series_files/figure-html/unnamed-chunk-7-1.png)
+
+See the [intercrop scatter
+example](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/model-comparison.html#compare-species-within-an-intercrop)
+to compare predictions at the measurement dates.

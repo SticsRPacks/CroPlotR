@@ -19,7 +19,9 @@ plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 
 ![](customise-plots_files/figure-html/unnamed-chunk-1-1.png)
 
-## Combine plots from several situations (USMs)
+## Combine plots into one figure
+
+### Stack plots from several situations (USMs)
 
 CroPlotR returns one time-series plot per situation. Select the
 situations by name and arrange their plots into one figure. Here, each
@@ -30,7 +32,8 @@ variable.
 
 situations <- c("Wheat", "Pea")
 growth <- plot(
-  sim[situations], obs = obs[situations],
+  sim[situations],
+  obs = obs[situations],
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
@@ -39,6 +42,24 @@ gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 
 ![](customise-plots_files/figure-html/combine-situations-1.png)
 
+### Put a time series and a scatter plot side by side
+
+Use patchwork to arrange two views of the same situation in a single
+row. Here, both plots show leaf area index for wheat.
+
+``` r
+
+library(patchwork)
+trajectory <- plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
+agreement <- plot(sim,
+  obs = obs, type = "scatter", var = "leaf_area_index",
+  all_situations = FALSE
+)[["Wheat"]]
+trajectory + agreement + plot_layout(ncol = 2)
+```
+
+![](customise-plots_files/figure-html/unnamed-chunk-2-1.png)
+
 ## Change the theme
 
 ``` r
@@ -46,33 +67,42 @@ gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 plots[["Wheat"]] + ggplot2::theme_minimal()
 ```
 
-![](customise-plots_files/figure-html/unnamed-chunk-2-1.png)
+![](customise-plots_files/figure-html/unnamed-chunk-3-1.png)
 
 ## Add performance statistics to a plot
 
-Compute the metrics from the same situation and variable shown in the
-scatter plot. The subtitle reports the number of matched observations,
-normalised RMSE, model efficiency (EF) and mean simulation bias.
+Use [`summary()`](https://rdrr.io/r/base/summary.html) on the same
+simulations and observations as the scatter plot. Its `variable` column
+identifies the metric rows. Match it to the levels of `var`, the column
+CroPlotR uses for faceting, so ggplot2 places each label in the
+corresponding panel and preserves the panel order. Bias is in the units
+of that panel’s variable.
 
 ``` r
 
-scores <- summary(sim["Wheat"],
-  obs = obs["Wheat"],
-  stats = c("n_obs", "nRMSE", "EF", "Bias")
-)
-biomass <- scores[scores$variable == "aboveground_biomass", ]
+scores <- summary(sim, obs = obs, stats = c("n_obs", "nRMSE", "EF", "Bias"))
+scatter <- plot(sim, obs = obs, type = "scatter")[[1]]
+scores$var <- factor(scores$variable, levels = levels(scatter$data$var))
+# Place each label 2% in from the left edge of its panel.
+panels <- ggplot2::ggplot_build(scatter)$layout
+left_edge <- vapply(panels$panel_params, function(panel) {
+  panel$x.range[1] + 0.02 * diff(panel$x.range)
+}, numeric(1))
+scores$x <- left_edge[match(scores$var, panels$layout$var)]
+scores$label <- with(scores, sprintf(
+  "n = %d\nnRMSE = %.1f%%\nEF = %.2f\nBias = %+.2f",
+  n_obs, nRMSE, EF, Bias
+))
 
-plot(sim,
-  obs = obs, type = "scatter", var = "aboveground_biomass",
-  all_situations = FALSE
-)[["Wheat"]] +
-  ggplot2::labs(subtitle = sprintf(
-    "n = %d | nRMSE = %.1f%% | EF = %.2f | Bias = %+.2f t/ha",
-    biomass$n_obs, biomass$nRMSE, biomass$EF, biomass$Bias
-  ))
+scatter +
+  ggplot2::geom_label(
+    data = scores, ggplot2::aes(x = x, label = label),
+    y = Inf, hjust = 0, vjust = 1.1,
+    inherit.aes = FALSE, size = 3
+  )
 ```
 
-![](customise-plots_files/figure-html/unnamed-chunk-3-1.png)
+![](customise-plots_files/figure-html/scatter-with-statistics-1.png)
 
 ## Mark development stages
 
@@ -105,7 +135,7 @@ plots[["Wheat"]]
 
 ![](customise-plots_files/figure-html/unnamed-chunk-4-1.png)
 
-## Extract a variable and combine plots
+## Extract a variable from a plot
 
 ``` r
 
@@ -115,19 +145,6 @@ extract_plot(scatter, situation = "Wheat", var = "aboveground_biomass")
 ```
 
 ![](customise-plots_files/figure-html/unnamed-chunk-5-1.png)
-
-``` r
-
-library(patchwork)
-trajectory <- plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
-agreement <- plot(sim,
-  obs = obs, type = "scatter", var = "leaf_area_index",
-  all_situations = FALSE
-)[["Wheat"]]
-trajectory + agreement + plot_layout(ncol = 2)
-```
-
-![](customise-plots_files/figure-html/unnamed-chunk-6-1.png)
 
 ## Inspect values interactively
 
