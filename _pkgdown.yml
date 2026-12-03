@@ -6,6 +6,7 @@ navbar:
     left: [intro, articles, reference, news]
 articles:
 - title: Working with crop model outputs
+  navbar: ~
   contents:
   - time-series
   - model-comparison
