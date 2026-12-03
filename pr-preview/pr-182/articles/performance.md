@@ -2,7 +2,9 @@
 
 Use [`summary()`](https://rdrr.io/r/base/summary.html) with the same
 simulations and observations you would pass to
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html).
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html). See
+[`?predictor_assessment`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/predictor_assessment.md)
+for metric definitions.
 
 ``` r
 
@@ -47,9 +49,7 @@ summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = TRUE)
 ## Compare runs and plot their scores
 
 Name the runs to carry their labels through to the figures. Use `stats`
-to choose metrics, or omit it for the full table. See
-[`?predictor_assessment`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/predictor_assessment.md)
-for definitions.
+to choose metrics, or omit it for the full table.
 
 ``` r
 

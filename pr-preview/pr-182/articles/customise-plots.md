@@ -19,6 +19,37 @@ plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 
 ![](customise-plots_files/figure-html/unnamed-chunk-1-1.png)
 
+## Change the theme
+
+``` r
+
+plots[["Wheat"]] + ggplot2::theme_minimal()
+```
+
+![](customise-plots_files/figure-html/unnamed-chunk-2-1.png)
+
+## Add performance statistics to a plot
+
+Compute the metrics from the same situation and variable shown in the
+scatter plot. The subtitle reports the number of matched observations,
+normalised RMSE, model efficiency (EF) and mean simulation bias.
+
+``` r
+
+scores <- summary(sim["Wheat"], obs = obs["Wheat"],
+                  stats = c("n_obs", "nRMSE", "EF", "Bias"))
+biomass <- scores[scores$variable == "aboveground_biomass", ]
+
+plot(sim, obs = obs, type = "scatter", var = "aboveground_biomass",
+     all_situations = FALSE)[["Wheat"]] +
+  ggplot2::labs(subtitle = sprintf(
+    "n = %d | nRMSE = %.1f%% | EF = %.2f | Bias = %+.2f t/ha",
+    biomass$n_obs, biomass$nRMSE, biomass$EF, biomass$Bias
+  ))
+```
+
+![](customise-plots_files/figure-html/unnamed-chunk-3-1.png)
+
 ## Mark development stages
 
 For each situation, prepare a table with a `Date` column and a `stage`
@@ -48,7 +79,7 @@ for (situation in names(dev_stages)) {
 plots[["Wheat"]]
 ```
 
-![](customise-plots_files/figure-html/unnamed-chunk-2-1.png)
+![](customise-plots_files/figure-html/unnamed-chunk-4-1.png)
 
 ## Extract a variable and combine plots
 
@@ -59,7 +90,7 @@ extract_plot(scatter, situation = "Wheat", var = "aboveground_biomass")
 #> $Wheat
 ```
 
-![](customise-plots_files/figure-html/unnamed-chunk-3-1.png)
+![](customise-plots_files/figure-html/unnamed-chunk-5-1.png)
 
 ``` r
 
@@ -72,7 +103,7 @@ agreement <- plot(sim,
 trajectory + agreement + plot_layout(ncol = 2)
 ```
 
-![](customise-plots_files/figure-html/unnamed-chunk-4-1.png)
+![](customise-plots_files/figure-html/unnamed-chunk-6-1.png)
 
 ## Inspect values interactively
 

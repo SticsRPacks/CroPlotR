@@ -5,14 +5,18 @@ on the vertical axis. The pooled fit includes wheat and pea grown alone
 and together. For harvested-organ biomass there is one measurement per
 species and cropping system, so the four points describe differences
 across situations. Start with all situations together, or set
-`all_situations = FALSE` to retrieve a plot for each one.
+`all_situations = FALSE` to get a named list with one plot per
+situation. Select `[["Legume"]]` to display that situation.
 
 ``` r
 
 library(CroPlotR)
 example <- croplotr_example()
+situation_labels <- c("Legume", "Cereal", "Cereal mix", "Legume mix")
 sim <- example$sim_baseline
 obs <- example$obs
+obs_sd <- example$obs_sd
+names(sim) <- names(obs) <- names(obs_sd) <- situation_labels
 plot(sim, obs = obs, type = "scatter")[[1]]
 ```
 
@@ -21,7 +25,7 @@ plot(sim, obs = obs, type = "scatter")[[1]]
 ``` r
 
 separate <- plot(sim, obs = obs, type = "scatter", all_situations = FALSE)
-separate[["Pea"]]
+separate[["Legume"]]
 ```
 
 ![](model-comparison_files/figure-html/unnamed-chunk-1-2.png)
@@ -36,10 +40,11 @@ illustration.
 ``` r
 
 sim_alternative <- example$sim_alternative
+names(sim_alternative) <- situation_labels
 plot(
   Baseline = sim, Alternative = sim_alternative, obs = obs,
-  type = "scatter", all_situations = FALSE
-)[["Wheat"]]
+  type = "scatter", all_situations = TRUE
+)[[1]]
 ```
 
 ![](model-comparison_files/figure-html/unnamed-chunk-2-1.png)
@@ -56,7 +61,7 @@ residual values respectively.
 plot(sim,
   obs = obs, type = "scatter", select_scat = "res",
   all_situations = FALSE
-)[["Pea"]]
+)[["Legume"]]
 ```
 
 ![](model-comparison_files/figure-html/unnamed-chunk-3-1.png)
@@ -95,8 +100,8 @@ plot(sim, obs = obs, type = "scatter", shape_sit = "symbol")[[1]]
 plot(sim,
   obs = obs, type = "scatter", shape_sit = "group",
   situation_group = list(
-    "Sole crops" = list("Wheat", "Pea"),
-    "Intercrop" = list("Wheat in intercrop", "Pea in intercrop")
+    "Sole crops" = list("Cereal", "Legume"),
+    "Intercrop" = list("Cereal mix", "Legume mix")
   )
 )[[1]]
 ```
@@ -112,7 +117,16 @@ values.
 
 ``` r
 
-plot(sim, obs = obs, obs_sd = example$obs_sd, type = "scatter")[[1]]
+plot(sim, obs = obs, obs_sd = obs_sd, type = "scatter")[[1]]
 ```
 
 ![](model-comparison_files/figure-html/unnamed-chunk-5-1.png)
+
+## Compare species within an intercrop
+
+``` r
+
+plot(example$sim_intercrop, obs = example$obs_intercrop, type = "scatter")[[1]]
+```
+
+![](model-comparison_files/figure-html/unnamed-chunk-6-1.png)

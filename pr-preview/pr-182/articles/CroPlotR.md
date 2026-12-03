@@ -6,11 +6,29 @@ identifies a field, season, treatment, or combination you want to
 follow. Give corresponding situations and variables the same names in
 both tables.
 
+## Data format
+
+CroPlotR expects a named list of data frames, with one data frame per
+situation. Simulation lists have class `cropr_simulation`. Observation
+lists use the same situation names and matching variable names.
+
+> **Column names.** Use `Date` for time (`Date` or `POSIXct`). `Plant`
+> identifies the species and `Dominance` its role in an intercrop. Use
+> lowercase `situation` for the situation identifier in a combined table
+> passed to
+> [`split_df2sim()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/split_df2sim.md).
+> Keep `var`, `sit_name`, `version` and `succession_date` for CroPlotR’s
+> internal use.
+
 ## Bring your own data
 
-This small example uses ordinary R data frames. Name the time column
-`Date` and store it as `Date` or `POSIXct`. The column name `var` is
-reserved for CroPlotR’s internal variable identifier.
+A [CroptimizR model
+wrapper](https://sticsrpacks.github.io/CroptimizR/articles/Designing_a_model_wrapper.html)
+already returns the required simulation format in `result$sim_list`. If
+you start with ordinary data frames, use
+[`split_df2sim()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/split_df2sim.md)
+to split each table by situation and prepare it for CroPlotR. This
+example builds both inputs by hand.
 
 ``` r
 
@@ -38,10 +56,9 @@ plot(sim, obs = obs)[[1]]
 splits the rows into one data frame per situation and gives simulations
 the `cropr_simulation` class used by
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
-[`summary()`](https://rdrr.io/r/base/summary.html). A
-CroptimizR-compatible wrapper already returns simulations in this format
-in `result$sim_list`. Always name the `obs` argument because additional
-unnamed arguments are interpreted as simulation runs.
+[`summary()`](https://rdrr.io/r/base/summary.html). Always name the
+`obs` argument because additional unnamed arguments are interpreted as
+simulation runs.
 
 To work on simulations as a single table, use
 [`bind_rows()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/bind_rows.md).

@@ -74,12 +74,30 @@ with one table of predictions and one of observations. A
 you want to follow. Give corresponding situations and variables the same
 names in both tables.</p>
 <div class="section level2">
+<h2 id="data-format">Data format<a class="anchor" aria-label="anchor" href="#data-format"></a>
+</h2>
+<p>CroPlotR expects a named list of data frames, with one data frame per
+situation. Simulation lists have class <code>cropr_simulation</code>.
+Observation lists use the same situation names and matching variable
+names.</p>
+<blockquote>
+<p><strong>Column names.</strong> Use <code>Date</code> for time
+(<code>Date</code> or <code>POSIXct</code>). <code>Plant</code>
+identifies the species and <code>Dominance</code> its role in an
+intercrop. Use lowercase <code>situation</code> for the situation
+identifier in a combined table passed to <code><a href="../reference/split_df2sim.html">split_df2sim()</a></code>.
+Keep <code>var</code>, <code>sit_name</code>, <code>version</code> and
+<code>succession_date</code> for CroPlotR’s internal use.</p>
+</blockquote>
+</div>
+<div class="section level2">
 <h2 id="bring-your-own-data">Bring your own data<a class="anchor" aria-label="anchor" href="#bring-your-own-data"></a>
 </h2>
-<p>This small example uses ordinary R data frames. Name the time column
-<code>Date</code> and store it as <code>Date</code> or
-<code>POSIXct</code>. The column name <code>var</code> is reserved for
-CroPlotR’s internal variable identifier.</p>
+<p>A <a href="https://sticsrpacks.github.io/CroptimizR/articles/Designing_a_model_wrapper.html" class="external-link">CroptimizR
+model wrapper</a> already returns the required simulation format in
+<code>result$sim_list</code>. If you start with ordinary data frames,
+use <code><a href="../reference/split_df2sim.html">split_df2sim()</a></code> to split each table by situation and
+prepare it for CroPlotR. This example builds both inputs by hand.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sticsrpacks.github.io/CroPlotR/" class="external-link">CroPlotR</a></span><span class="op">)</span></span>
 <span></span>
@@ -100,11 +118,9 @@ CroPlotR’s internal variable identifier.</p>
 <p><img src="CroPlotR_files/figure-html/unnamed-chunk-1-1.png" class="r-plt" alt="" width="672"></p>
 <p><code><a href="../reference/split_df2sim.html">split_df2sim()</a></code> splits the rows into one data frame per
 situation and gives simulations the <code>cropr_simulation</code> class
-used by <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>. A
-CroptimizR-compatible wrapper already returns simulations in this format
-in <code>result$sim_list</code>. Always name the <code>obs</code>
-argument because additional unnamed arguments are interpreted as
-simulation runs.</p>
+used by <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>. Always name the
+<code>obs</code> argument because additional unnamed arguments are
+interpreted as simulation runs.</p>
 <p>To work on simulations as a single table, use
 <code><a href="../reference/bind_rows.html">bind_rows()</a></code>. After editing, convert the result back with
 <code><a href="../reference/split_df2sim.html">split_df2sim()</a></code>.</p>

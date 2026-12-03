@@ -61,23 +61,28 @@
 <!-- badges: start -->
 
 <!-- badges: end -->
-<p>CroPlotR turns crop model outputs and observations into time series, model comparisons and performance statistics. Bring your own model or use simulations from a CroptimizR-compatible wrapper.</p>
+<p>CroPlotR turns crop model outputs and observations into time series, model comparisons and performance statistics. CroPlotR takes a named list of data frames, one per situation. A <a href="https://sticsrpacks.github.io/CroptimizR/articles/Designing_a_model_wrapper.html" class="external-link">CroptimizR model wrapper</a> provides simulations in this format through <code>result$sim_list</code>. <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/CroPlotR.html">Getting started</a> shows how to prepare your own tables.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"SticsRPacks/CroPlotR"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="follow-a-crop-through-the-season">Follow a crop through the season<a class="anchor" aria-label="anchor" href="#follow-a-crop-through-the-season"></a>
 </h2>
-<p>The bundled example contains wheat and pea simulations and field observations. Load them explicitly, then plot wheat biomass over time. Points mark the measurement dates.</p>
+<p>The bundled example contains wheat and pea simulations and field observations. Compare simulated biomass and leaf area with observations for wheat and pea. The bars show ±2 illustrative observation standard deviations.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sticsrpacks.github.io/CroPlotR/" class="external-link">CroPlotR</a></span><span class="op">)</span></span>
 <span><span class="va">example</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/croplotr_example.html">croplotr_example</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">sim_baseline</span> <span class="op">&lt;-</span> <span class="va">example</span><span class="op">$</span><span class="va">sim_baseline</span></span>
 <span><span class="va">obs</span> <span class="op">&lt;-</span> <span class="va">example</span><span class="op">$</span><span class="va">obs</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sim_baseline</span>, obs <span class="op">=</span> <span class="va">obs</span>, var <span class="op">=</span> <span class="st">"aboveground_biomass"</span><span class="op">)</span><span class="op">[[</span><span class="st">"Wheat"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Wheat growth"</span>, y <span class="op">=</span> <span class="st">"Aboveground biomass (t/ha)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-wheat-growth-1.png" alt="Wheat aboveground biomass through the growing season with observed biomass at four measurement dates." width="100%"></p>
+<span><span class="va">situations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Wheat"</span>, <span class="st">"Pea"</span><span class="op">)</span></span>
+<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sim_baseline</span><span class="op">[</span><span class="va">situations</span><span class="op">]</span>, obs <span class="op">=</span> <span class="va">obs</span><span class="op">[</span><span class="va">situations</span><span class="op">]</span>,</span>
+<span>  obs_sd <span class="op">=</span> <span class="va">example</span><span class="op">$</span><span class="va">obs_sd</span><span class="op">[</span><span class="va">situations</span><span class="op">]</span>,</span>
+<span>  var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"aboveground_biomass"</span>, <span class="st">"leaf_area_index"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span>grobs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">growth</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-wheat-growth-1.png" alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars." width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="compare-two-runs-against-observations">Compare two runs against observations<a class="anchor" aria-label="anchor" href="#compare-two-runs-against-observations"></a>
@@ -93,7 +98,7 @@
 <span><span class="va">plots</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-compare-runs-1.png" alt="Three panels compare observed and predicted biomass and leaf area index for the baseline and alternative runs." width="100%"></p>
 <p>CroPlotR returns a named list of ggplot objects. Select one to change its theme, add a title, or draw your own layers.</p>
-<p><a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/CroPlotR.html">Get started with your own data</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/index.html">Explore rotations, intercrops and other examples</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/index.html">Function reference</a></p>
+<p><a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/CroPlotR.html">Get started with your own data</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/time-series.html">Time series and rotations</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/model-comparison.html">Scatter plots</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/performance.html">Performance statistics</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/articles/customise-plots.html">Customise and export</a> · <a href="https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/index.html">Function reference</a></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

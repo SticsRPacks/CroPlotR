@@ -1,7 +1,8 @@
 # Time series, rotations and intercrops
 
-Compare the simulated trajectory with measurements taken during the
-growing season.
+CroPlotR returns one plot per situation (called a USM in STICS). The
+result is a named list, so `[["Wheat"]]` selects the plot for the
+situation named `Wheat`.
 
 ``` r
 
@@ -24,6 +25,20 @@ plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
 
 ![](time-series_files/figure-html/unnamed-chunk-2-1.png)
 
+## Show observation uncertainty
+
+Pass a list of standard deviations matching the observation tables. The
+bars span ±2 standard deviations at each measurement date. The bundled
+values are illustrative.
+
+``` r
+
+plot(sim, obs = obs, obs_sd = example$obs_sd,
+     var = "aboveground_biomass")[["Wheat"]]
+```
+
+![](time-series_files/figure-html/unnamed-chunk-3-1.png)
+
 ## Overlay quantities in the same units
 
 Aboveground and harvestable-organ biomass are both expressed in t/ha.
@@ -38,7 +53,7 @@ plot(sim,
 )[["Wheat"]]
 ```
 
-![](time-series_files/figure-html/unnamed-chunk-3-1.png)
+![](time-series_files/figure-html/unnamed-chunk-4-1.png)
 
 ## Join successive crops
 
@@ -55,7 +70,7 @@ plot(sim_rotation,
 )[[1]]
 ```
 
-![](time-series_files/figure-html/unnamed-chunk-4-1.png)
+![](time-series_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Compare runs through time
 
@@ -65,13 +80,13 @@ sim_alternative <- example$sim_alternative
 plot(Baseline = sim, Alternative = sim_alternative, obs = obs)[["Wheat"]]
 ```
 
-![](time-series_files/figure-html/unnamed-chunk-5-1.png)
+![](time-series_files/figure-html/unnamed-chunk-6-1.png)
 
 ## Compare species grown together
 
 Species identifiers in `Plant` associate each observation with its
-simulated crop. Use the same intercrop data to inspect the seasonal
-trajectory and agreement at the measurement dates.
+simulated crop. Use the intercrop data to inspect both species through
+the season.
 
 ``` r
 
@@ -80,11 +95,4 @@ obs_intercrop <- example$obs_intercrop
 plot(sim_intercrop, obs = obs_intercrop)[[1]]
 ```
 
-![](time-series_files/figure-html/unnamed-chunk-6-1.png)
-
-``` r
-
-plot(sim_intercrop, obs = obs_intercrop, type = "scatter")[[1]]
-```
-
-![](time-series_files/figure-html/unnamed-chunk-6-2.png)
+![](time-series_files/figure-html/unnamed-chunk-7-1.png)
