@@ -50,19 +50,6 @@ growth <- plot(
 
 <img src="man/figures/README-wheat-growth-1.png" alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars." width="100%" />
 
-<details>
-
-<summary>
-
-Show figure layout code
-</summary>
-
-``` r
-gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
-```
-
-</details>
-
 ## Compare two runs against observations
 
 One call compares predictions for every shared variable for wheat and

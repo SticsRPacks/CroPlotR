@@ -60,15 +60,6 @@ growth <- plot(
 gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 ```
 
-<details>
-<summary>Show figure layout code</summary>
-
-```{r wheat-layout-code, eval=FALSE}
-gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
-```
-
-</details>
-
 ## Compare two runs against observations
 
 One call compares predictions for every shared variable for wheat and pea grown alone and together. The harvested-organ panel pools four measurements, one per crop and management combination. For illustration, the alternative run increases baseline predictions by 10%.
