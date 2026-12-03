@@ -32,8 +32,10 @@ plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
 Pass a list of standard deviations matching the observation tables. The bars span ±2 standard deviations at each measurement date. The bundled values are illustrative.
 
 ```{r}
-plot(sim, obs = obs, obs_sd = example$obs_sd,
-     var = "aboveground_biomass")[["Wheat"]]
+plot(sim,
+  obs = obs, obs_sd = example$obs_sd,
+  var = "aboveground_biomass"
+)[["Wheat"]]
 ```
 
 ## Overlay quantities in the same units

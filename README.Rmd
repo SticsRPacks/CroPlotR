@@ -49,7 +49,8 @@ obs <- example$obs
 
 situations <- c("Wheat", "Pea")
 growth <- plot(
-  sim_baseline[situations], obs = obs[situations],
+  sim_baseline[situations],
+  obs = obs[situations],
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
