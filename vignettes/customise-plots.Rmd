@@ -68,9 +68,12 @@ Use `summary()` on the same simulations and observations as the scatter plot. It
 scores <- summary(sim, obs = obs, stats = c("n_obs", "nRMSE", "EF", "Bias"))
 scatter <- plot(sim, obs = obs, type = "scatter")[[1]]
 scores$var <- factor(scores$variable, levels = levels(scatter$data$var))
-# Anchor each label at the smallest observed value in its panel.
-left_edge <- with(scatter$data, tapply(Observed, var, min))
-scores$x <- unname(left_edge[scores$variable])
+# Place each label 2% in from the left edge of its panel.
+panels <- ggplot2::ggplot_build(scatter)$layout
+left_edge <- vapply(panels$panel_params, function(panel) {
+  panel$x.range[1] + 0.02 * diff(panel$x.range)
+}, numeric(1))
+scores$x <- left_edge[match(scores$var, panels$layout$var)]
 scores$label <- with(scores, sprintf(
   "n = %d\nnRMSE = %.1f%%\nEF = %.2f\nBias = %+.2f",
   n_obs, nRMSE, EF, Bias
