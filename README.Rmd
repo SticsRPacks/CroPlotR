@@ -41,7 +41,7 @@ pak::pak("SticsRPacks/CroPlotR")
 
 The bundled example contains wheat and pea simulations and field observations. Compare simulated biomass and leaf area with observations for wheat and pea. The bars show ±2 illustrative observation standard deviations.
 
-```{r wheat-growth, fig.width=9, fig.height=6, fig.alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars."}
+```{r growth-plots}
 library(CroPlotR)
 example <- croplotr_example()
 sim_baseline <- example$sim_baseline
@@ -54,8 +54,20 @@ growth <- plot(
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
+```
+
+```{r wheat-growth, fig.width=9, fig.height=6, fig.alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars.", echo=FALSE}
 gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 ```
+
+<details>
+<summary>Show figure layout code</summary>
+
+```{r wheat-layout-code, eval=FALSE}
+gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
+```
+
+</details>
 
 ## Compare two runs against observations
 

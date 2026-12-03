@@ -45,10 +45,22 @@ growth <- plot(
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
-gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 ```
 
 <img src="man/figures/README-wheat-growth-1.png" alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars." width="100%" />
+
+<details>
+
+<summary>
+
+Show figure layout code
+</summary>
+
+``` r
+gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
+```
+
+</details>
 
 ## Compare two runs against observations
 
