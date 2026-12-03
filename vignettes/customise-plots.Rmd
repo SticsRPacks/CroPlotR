@@ -46,23 +46,23 @@ plots[["Wheat"]] + ggplot2::theme_minimal()
 
 ## Add performance statistics to a plot
 
-Compute the metrics from the same situation and variable shown in the scatter plot. The subtitle reports the number of matched observations, normalised RMSE, model efficiency (EF) and mean simulation bias.
+Use `summary()` on the same simulations and observations as the scatter plot. Its `variable` column identifies the metric rows. Match it to the levels of `var`, the column CroPlotR uses for faceting, so ggplot2 places each label in the corresponding panel and preserves the panel order. Bias is in the units of that panel's variable.
 
-```{r}
-scores <- summary(sim["Wheat"],
-  obs = obs["Wheat"],
-  stats = c("n_obs", "nRMSE", "EF", "Bias")
-)
-biomass <- scores[scores$variable == "aboveground_biomass", ]
+```{r scatter-with-statistics, fig.width=8}
+scores <- summary(sim, obs = obs, stats = c("n_obs", "nRMSE", "EF", "Bias"))
+scatter <- plot(sim, obs = obs, type = "scatter")[[1]]
+scores$var <- factor(scores$variable, levels = levels(scatter$data$var))
+scores$label <- with(scores, sprintf(
+  "n = %d\nnRMSE = %.1f%%\nEF = %.2f\nBias = %+.2f",
+  n_obs, nRMSE, EF, Bias
+))
 
-plot(sim,
-  obs = obs, type = "scatter", var = "aboveground_biomass",
-  all_situations = FALSE
-)[["Wheat"]] +
-  ggplot2::labs(subtitle = sprintf(
-    "n = %d | nRMSE = %.1f%% | EF = %.2f | Bias = %+.2f t/ha",
-    biomass$n_obs, biomass$nRMSE, biomass$EF, biomass$Bias
-  ))
+scatter +
+  ggplot2::geom_label(
+    data = scores, ggplot2::aes(label = label),
+    x = -Inf, y = Inf, hjust = -0.08, vjust = 1.08,
+    inherit.aes = FALSE, size = 3
+  )
 ```
 
 ## Mark development stages

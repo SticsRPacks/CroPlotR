@@ -79,3 +79,5 @@ sim_intercrop <- example$sim_intercrop
 obs_intercrop <- example$obs_intercrop
 plot(sim_intercrop, obs = obs_intercrop)[[1]]
 ```
+
+See the [intercrop scatter example](model-comparison.html#compare-species-within-an-intercrop) to compare predictions at the measurement dates.
