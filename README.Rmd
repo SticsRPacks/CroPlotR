@@ -33,7 +33,8 @@ coverage](https://codecov.io/gh/SticsRPacks/CroPlotR/branch/main/graph/badge.svg
 CroPlotR turns crop model outputs and observations into time series, model comparisons and performance statistics. Bring your own model or use simulations from a CroptimizR-compatible wrapper.
 
 ```{r install, eval=FALSE}
-remotes::install_github("SticsRPacks/CroPlotR")
+# install.packages("pak")
+pak::pak("SticsRPacks/CroPlotR")
 ```
 
 ## Follow a crop through the season

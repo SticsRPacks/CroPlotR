@@ -18,7 +18,8 @@ model comparisons and performance statistics. Bring your own model or
 use simulations from a CroptimizR-compatible wrapper.
 
 ``` r
-remotes::install_github("SticsRPacks/CroPlotR")
+# install.packages("pak")
+pak::pak("SticsRPacks/CroPlotR")
 ```
 
 ## Follow a crop through the season
