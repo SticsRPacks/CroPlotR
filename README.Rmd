@@ -80,7 +80,9 @@ plots <- plot(
   obs = obs, type = "scatter"
 )
 
-plots[[1]] + ggplot2::theme(legend.position = "bottom")
+plots[[1]] +
+  ggplot2::theme(legend.position = "bottom", legend.direction = "horizontal") +
+  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 1))
 ```
 
 CroPlotR returns a named list of ggplot objects. Select one to change its theme, add a title, or draw your own layers.
