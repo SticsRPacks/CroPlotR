@@ -38,8 +38,10 @@ for (situation in names(plots)) {
   stages <- dev_stages[[situation]]
   stages$Date <- as.POSIXct(stages$Date, tz = "UTC")
   plots[[situation]] <- plots[[situation]] +
-    ggplot2::geom_vline(data = stages, ggplot2::aes(xintercept = Date, colour = stage),
-               linetype = "dashed")
+    ggplot2::geom_vline(
+      data = stages, ggplot2::aes(xintercept = Date, colour = stage),
+      linetype = "dashed"
+    )
 }
 plots[["Wheat"]]
 ```
@@ -54,8 +56,10 @@ extract_plot(scatter, situation = "Wheat", var = "aboveground_biomass")
 ```{r}
 library(patchwork)
 trajectory <- plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
-agreement <- plot(sim, obs = obs, type = "scatter", var = "leaf_area_index",
-                  all_situations = FALSE)[["Wheat"]]
+agreement <- plot(sim,
+  obs = obs, type = "scatter", var = "leaf_area_index",
+  all_situations = FALSE
+)[["Wheat"]]
 trajectory + agreement + plot_layout(ncol = 2)
 ```
 

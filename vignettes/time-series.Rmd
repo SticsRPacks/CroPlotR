@@ -32,8 +32,10 @@ plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
 Aboveground and harvestable-organ biomass are both expressed in t/ha. The shared axis lets you follow how much of the aboveground biomass is in harvestable organs.
 
 ```{r}
-plot(sim, obs = obs,
-     overlap = list(list("aboveground_biomass", "harvested_organ_biomass")))[["Wheat"]]
+plot(sim,
+  obs = obs,
+  overlap = list(list("aboveground_biomass", "harvested_organ_biomass"))
+)[["Wheat"]]
 ```
 
 ## Join successive crops
@@ -42,8 +44,10 @@ The vertical lines mark the transitions from wheat to bare soil and from bare so
 
 ```{r}
 sim_rotation <- example$sim_rotation
-plot(sim_rotation, var = c("soil_water", "aboveground_biomass"),
-     successive = list(list("Wheat", "Bare soil", "Maize")))[[1]]
+plot(sim_rotation,
+  var = c("soil_water", "aboveground_biomass"),
+  successive = list(list("Wheat", "Bare soil", "Maize"))
+)[[1]]
 ```
 
 ## Compare runs through time

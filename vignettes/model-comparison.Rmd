@@ -29,8 +29,10 @@ Names supplied to `plot()` appear in the legend. The alternative run increases b
 
 ```{r}
 sim_alternative <- example$sim_alternative
-plot(Baseline = sim, Alternative = sim_alternative, obs = obs,
-     type = "scatter", all_situations = FALSE)[["Wheat"]]
+plot(
+  Baseline = sim, Alternative = sim_alternative, obs = obs,
+  type = "scatter", all_situations = FALSE
+)[["Wheat"]]
 ```
 
 ## Inspect residuals
@@ -38,10 +40,14 @@ plot(Baseline = sim, Alternative = sim_alternative, obs = obs,
 Use `select_scat = "res"` for observed minus simulated values. A reference variable lets you ask whether errors change with canopy size. The suffixes `_sim`, `_obs` and `_res` select its simulated, observed or residual values respectively.
 
 ```{r}
-plot(sim, obs = obs, type = "scatter", select_scat = "res",
-     all_situations = FALSE)[["Pea"]]
-plot(sim, obs = obs, type = "scatter", select_scat = "res",
-     reference_var = "leaf_area_index_sim")[[1]]
+plot(sim,
+  obs = obs, type = "scatter", select_scat = "res",
+  all_situations = FALSE
+)[["Pea"]]
+plot(sim,
+  obs = obs, type = "scatter", select_scat = "res",
+  reference_var = "leaf_area_index_sim"
+)[[1]]
 ```
 
 ## Identify situations and groups
@@ -51,8 +57,10 @@ Choose text labels or symbols for individual situations. To pool situations unde
 ```{r}
 plot(sim, obs = obs, type = "scatter", shape_sit = "txt")[[1]]
 plot(sim, obs = obs, type = "scatter", shape_sit = "symbol")[[1]]
-plot(sim, obs = obs, type = "scatter", shape_sit = "group",
-     situation_group = list("Sole crops" = list("Wheat", "Pea")))[[1]]
+plot(sim,
+  obs = obs, type = "scatter", shape_sit = "group",
+  situation_group = list("Sole crops" = list("Wheat", "Pea"))
+)[[1]]
 ```
 
 ## Add observation uncertainty

@@ -20,6 +20,8 @@
 #' names(example$sim_rotation)
 #' @export
 croplotr_example <- function() {
-  readRDS(system.file("extdata", "crop-example.rds", package = "CroPlotR",
-                      mustWork = TRUE))
+  readRDS(system.file("extdata", "crop-example.rds",
+    package = "CroPlotR",
+    mustWork = TRUE
+  ))
 }

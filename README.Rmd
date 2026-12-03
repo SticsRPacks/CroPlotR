@@ -56,8 +56,10 @@ One call compares predictions for every shared variable across both crops. Each 
 
 ```{r compare-runs, fig.width=8, fig.height=4.5, fig.alt="Three panels compare observed and predicted biomass and leaf area index for the baseline and alternative runs."}
 sim_alternative <- example$sim_alternative
-plots <- plot(Baseline = sim_baseline, Alternative = sim_alternative,
-              obs = obs, type = "scatter")
+plots <- plot(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, type = "scatter"
+)
 
 plots[[1]] + ggplot2::theme(legend.position = "bottom")
 ```

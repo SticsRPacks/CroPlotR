@@ -35,12 +35,16 @@ summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = TRUE)
 Name the runs to carry their labels through to the figures. Use `stats` to choose metrics, or omit it for the full table. See `?predictor_assessment` for definitions.
 
 ```{r}
-scores <- summary(Baseline = sim_baseline, Alternative = sim_alternative,
-                  obs = obs, stats = c("R2", "nRMSE"), all_situations = FALSE)
+scores <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("R2", "nRMSE"), all_situations = FALSE
+)
 plot(scores)
 plot(scores, xvar = "situation", title = "Performance by crop")
-pooled <- summary(Baseline = sim_baseline, Alternative = sim_alternative,
-                  obs = obs, stats = c("R2", "nRMSE"), all_situations = TRUE)
+pooled <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("R2", "nRMSE"), all_situations = TRUE
+)
 plot(pooled)
 ```
 
@@ -49,8 +53,10 @@ plot(pooled)
 Stack systematic and unsystematic error proportions or display them side by side. A radar chart shows how one metric varies across the three crop variables for each run.
 
 ```{r}
-components <- summary(Baseline = sim_baseline, Alternative = sim_alternative,
-                      obs = obs, stats = c("pMSEs", "pMSEu"), all_situations = FALSE)
+components <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("pMSEs", "pMSEu"), all_situations = FALSE
+)
 plot(components, xvar = "situation", group_bar = "stack")
 plot(components, xvar = "situation", group_bar = "dodge")
 plot(pooled, type = "radar", crit_radar = "nRMSE", title = "Normalised RMSE")
