@@ -1,0 +1,64 @@
+---
+title: "Comparing predictions with observations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing predictions with observations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4, message = FALSE, collapse = TRUE, comment = "#>")
+```
+
+A scatter plot puts observations on the horizontal axis and predictions on the vertical axis. Start with all situations together, or set `all_situations = FALSE` to retrieve a plot for each one.
+
+```{r}
+library(CroPlotR)
+example <- croplotr_example()
+sim <- example$sim_baseline
+obs <- example$obs
+plot(sim, obs = obs, type = "scatter")[[1]]
+separate <- plot(sim, obs = obs, type = "scatter", all_situations = FALSE)
+separate[["Pea"]]
+```
+
+## Compare two runs
+
+Names supplied to `plot()` appear in the legend. The alternative run increases baseline predictions by 10% for illustration.
+
+```{r}
+sim_alternative <- example$sim_alternative
+plot(Baseline = sim, Alternative = sim_alternative, obs = obs,
+     type = "scatter", all_situations = FALSE)[["Wheat"]]
+```
+
+## Inspect residuals
+
+Use `select_scat = "res"` for observed minus simulated values. A reference variable lets you ask whether errors change with canopy size. The suffixes `_sim`, `_obs` and `_res` select its simulated, observed or residual values respectively.
+
+```{r}
+plot(sim, obs = obs, type = "scatter", select_scat = "res",
+     all_situations = FALSE)[["Pea"]]
+plot(sim, obs = obs, type = "scatter", select_scat = "res",
+     reference_var = "leaf_area_index_sim")[[1]]
+```
+
+## Identify situations and groups
+
+Choose text labels or symbols for individual situations. To pool situations under one symbol, supply a group name for the legend.
+
+```{r}
+plot(sim, obs = obs, type = "scatter", shape_sit = "txt")[[1]]
+plot(sim, obs = obs, type = "scatter", shape_sit = "symbol")[[1]]
+plot(sim, obs = obs, type = "scatter", shape_sit = "group",
+     situation_group = list("Sole crops" = list("Wheat", "Pea")))[[1]]
+```
+
+## Add observation uncertainty
+
+Supply standard deviations in the same structure and units as `obs`. The bars extend two standard deviations either side of the observation. Here the standard deviations are illustrative, set to 20% of the measured values.
+
+```{r}
+plot(sim, obs = obs, obs_sd = example$obs_sd, type = "scatter")[[1]]
+```
