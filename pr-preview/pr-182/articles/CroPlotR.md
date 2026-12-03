@@ -12,13 +12,17 @@ CroPlotR expects a named list of data frames, with one data frame per
 situation. Simulation lists have class `cropr_simulation`. Observation
 lists use the same situation names and matching variable names.
 
-> **Column names.** Use `Date` for time (`Date` or `POSIXct`). `Plant`
-> identifies the species and `Dominance` its role in an intercrop. Use
-> lowercase `situation` for the situation identifier in a combined table
-> passed to
-> [`split_df2sim()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/split_df2sim.md).
-> Keep `var`, `sit_name`, `version` and `succession_date` for CroPlotR’s
-> internal use.
+Column names are case-sensitive.
+
+| Column | Role |
+|----|----|
+| `Date` | Time column in each table, stored as `Date` or `POSIXct`. |
+| `Plant` | Optional species identifier, for example `"Wheat"` or `"Pea"`. |
+| `Dominance` | Optional crop role in an intercrop, for example `"Principal"` or `"Associated"`. |
+| `situation` | Situation identifier in a combined table passed to [`split_df2sim()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/split_df2sim.md). In a list of tables, the list names identify the situations. |
+
+Keep `var`, `sit_name`, `version` and `succession_date` for CroPlotR’s
+internal use.
 
 ## Bring your own data
 
@@ -28,7 +32,10 @@ already returns the required simulation format in `result$sim_list`. If
 you start with ordinary data frames, use
 [`split_df2sim()`](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-182/reference/split_df2sim.md)
 to split each table by situation and prepare it for CroPlotR. This
-example builds both inputs by hand.
+example builds both inputs by hand. For a wrapper-based example that
+overlays simulations and measurements, see [Compare simulations and
+observations in
+CroptimizR](https://sticsrpacks.github.io/CroptimizR/articles/Parameter_estimation_Specific_and_Varietal.html#compare-simulations-and-observations-before-and-after-optimization).
 
 ``` r
 

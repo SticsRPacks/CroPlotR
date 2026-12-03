@@ -1,8 +1,10 @@
 # Time series, rotations and intercrops
 
-CroPlotR returns one plot per situation (called a USM in STICS). The
-result is a named list, so `[["Wheat"]]` selects the plot for the
-situation named `Wheat`.
+Here, `plot(sim)` returns a named list with one ggplot per simulated
+situation (a USM in STICS). The names come from the simulation list.
+`"Wheat"` is the name of the sole-crop wheat situation in this dataset.
+Use `names(plots)` to see the available situations, then
+`plots[["Wheat"]]` to display that one ggplot.
 
 ``` r
 
@@ -10,7 +12,11 @@ library(CroPlotR)
 example <- croplotr_example()
 sim <- example$sim_baseline
 obs <- example$obs
-plot(sim)[["Wheat"]]
+plots <- plot(sim)
+names(plots)
+#> [1] "Pea"                "Wheat"              "Wheat in intercrop"
+#> [4] "Pea in intercrop"
+plots[["Wheat"]]
 ```
 
 ![](time-series_files/figure-html/unnamed-chunk-1-1.png)

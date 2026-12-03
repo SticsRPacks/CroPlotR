@@ -80,15 +80,42 @@ names in both tables.</p>
 situation. Simulation lists have class <code>cropr_simulation</code>.
 Observation lists use the same situation names and matching variable
 names.</p>
-<blockquote>
-<p><strong>Column names.</strong> Use <code>Date</code> for time
-(<code>Date</code> or <code>POSIXct</code>). <code>Plant</code>
-identifies the species and <code>Dominance</code> its role in an
-intercrop. Use lowercase <code>situation</code> for the situation
-identifier in a combined table passed to <code><a href="../reference/split_df2sim.html">split_df2sim()</a></code>.
-Keep <code>var</code>, <code>sit_name</code>, <code>version</code> and
-<code>succession_date</code> for CroPlotR’s internal use.</p>
-</blockquote>
+<p>Column names are case-sensitive.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Role</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>Date</code></td>
+<td>Time column in each table, stored as <code>Date</code> or
+<code>POSIXct</code>.</td>
+</tr>
+<tr class="even">
+<td><code>Plant</code></td>
+<td>Optional species identifier, for example <code>"Wheat"</code> or
+<code>"Pea"</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>Dominance</code></td>
+<td>Optional crop role in an intercrop, for example
+<code>"Principal"</code> or <code>"Associated"</code>.</td>
+</tr>
+<tr class="even">
+<td><code>situation</code></td>
+<td>Situation identifier in a combined table passed to
+<code><a href="../reference/split_df2sim.html">split_df2sim()</a></code>. In a list of tables, the list names
+identify the situations.</td>
+</tr>
+</tbody>
+</table>
+<p>Keep <code>var</code>, <code>sit_name</code>, <code>version</code>
+and <code>succession_date</code> for CroPlotR’s internal use.</p>
 </div>
 <div class="section level2">
 <h2 id="bring-your-own-data">Bring your own data<a class="anchor" aria-label="anchor" href="#bring-your-own-data"></a>
@@ -97,7 +124,9 @@ Keep <code>var</code>, <code>sit_name</code>, <code>version</code> and
 model wrapper</a> already returns the required simulation format in
 <code>result$sim_list</code>. If you start with ordinary data frames,
 use <code><a href="../reference/split_df2sim.html">split_df2sim()</a></code> to split each table by situation and
-prepare it for CroPlotR. This example builds both inputs by hand.</p>
+prepare it for CroPlotR. This example builds both inputs by hand. For a
+wrapper-based example that overlays simulations and measurements, see <a href="https://sticsrpacks.github.io/CroptimizR/articles/Parameter_estimation_Specific_and_Varietal.html#compare-simulations-and-observations-before-and-after-optimization" class="external-link">Compare
+simulations and observations in CroptimizR</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sticsrpacks.github.io/CroPlotR/" class="external-link">CroPlotR</a></span><span class="op">)</span></span>
 <span></span>

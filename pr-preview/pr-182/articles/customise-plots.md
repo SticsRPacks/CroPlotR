@@ -19,6 +19,26 @@ plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 
 ![](customise-plots_files/figure-html/unnamed-chunk-1-1.png)
 
+## Combine plots from several situations (USMs)
+
+CroPlotR returns one time-series plot per situation. Select the
+situations by name and arrange their plots into one figure. Here, each
+row shows a different situation, and each column shows a different
+variable.
+
+``` r
+
+situations <- c("Wheat", "Pea")
+growth <- plot(
+  sim[situations], obs = obs[situations],
+  obs_sd = example$obs_sd[situations],
+  var = c("aboveground_biomass", "leaf_area_index")
+)
+gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
+```
+
+![](customise-plots_files/figure-html/combine-situations-1.png)
+
 ## Change the theme
 
 ``` r

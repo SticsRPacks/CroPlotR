@@ -30,7 +30,8 @@ obs <- example$obs
 
 situations <- c("Wheat", "Pea")
 growth <- plot(
-  sim_baseline[situations], obs = obs[situations],
+  sim_baseline[situations],
+  obs = obs[situations],
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
@@ -38,13 +39,6 @@ growth <- plot(
 
 ![Four panels show biomass and leaf area for wheat and pea, with
 observation error bars.](reference/figures/README-wheat-growth-1.png)
-
-Show figure layout code
-
-``` r
-
-gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
-```
 
 ## Compare two runs against observations
 
@@ -61,7 +55,9 @@ plots <- plot(
   obs = obs, type = "scatter"
 )
 
-plots[[1]] + ggplot2::theme(legend.position = "bottom")
+plots[[1]] +
+  ggplot2::theme(legend.position = "bottom", legend.direction = "horizontal") +
+  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 1))
 ```
 
 ![Three panels compare observed and predicted biomass and leaf area
