@@ -1,0 +1,128 @@
+name: pkgdown preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pkgdown-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::pkgdown
+            SticsRPacks/SticsRFiles@main
+            local::.
+          needs: website
+      - name: Build preview
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+        shell: Rscript {0}
+        run: |
+          site <- "https://sticsrpacks.github.io/CroPlotR/"
+          preview <- paste0(site, "pr-preview/pr-", Sys.getenv("PR_NUMBER"), "/")
+          # The GitHub README links to the released site. Keep reviewers in the preview.
+          readme <- readLines("README.md", warn = FALSE)
+          writeLines(gsub(site, preview, readme, fixed = TRUE), "README.md")
+          pkgdown::build_site(override = list(url = preview), install = FALSE,
+                              new_process = FALSE, preview = FALSE)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkgdown-preview
+          path: docs/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: >-
+      always() && !cancelled() &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      (needs.build.result == 'success' || github.event.action == 'closed')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/download-artifact@v4
+        if: github.event.action != 'closed'
+        with:
+          name: pkgdown-preview
+          path: site
+      - name: Update this preview on gh-pages
+        working-directory: pages
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          target="pr-preview/pr-$PR_NUMBER"
+          if [[ "$EVENT_ACTION" == closed ]]; then
+            git rm -rq --ignore-unmatch -- "$target"
+          else
+            test -s ../site/index.html
+            mkdir -p "$target"
+            rsync -r --delete ../site/ "$target/"
+            git add -- "$target"
+          fi
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update pkgdown preview for PR #$PR_NUMBER"
+          # Concurrent PRs publish to distinct directories on the same branch.
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin gh-pages
+            if git push origin HEAD:gh-pages; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
+
+  comment:
+    needs: publish
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update preview link on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          marker='<!-- croplotr-pkgdown-preview -->'
+          endpoint="repos/$GH_REPO/issues"
+          id=$(gh api --paginate "$endpoint/$PR_NUMBER/comments" --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- croplotr-pkgdown-preview -->"))) | .id')
+          if [[ "$EVENT_ACTION" == closed ]]; then
+            [[ -n "$id" ]] || exit 0
+            message="The pkgdown preview was removed when this PR closed."
+          else
+            message="[Open the pkgdown preview for this PR](https://sticsrpacks.github.io/CroPlotR/pr-preview/pr-$PR_NUMBER/)."
+          fi
+          body=$(printf '%s\n\n%s' "$marker" "$message")
+          if [[ -n "$id" ]]; then
+            gh api --method PATCH "$endpoint/comments/$id" -f body="$body" --silent
+          else
+            gh api --method POST "$endpoint/$PR_NUMBER/comments" -f body="$body" --silent
+          fi
