@@ -36,12 +36,16 @@ normalised RMSE, model efficiency (EF) and mean simulation bias.
 
 ``` r
 
-scores <- summary(sim["Wheat"], obs = obs["Wheat"],
-                  stats = c("n_obs", "nRMSE", "EF", "Bias"))
+scores <- summary(sim["Wheat"],
+  obs = obs["Wheat"],
+  stats = c("n_obs", "nRMSE", "EF", "Bias")
+)
 biomass <- scores[scores$variable == "aboveground_biomass", ]
 
-plot(sim, obs = obs, type = "scatter", var = "aboveground_biomass",
-     all_situations = FALSE)[["Wheat"]] +
+plot(sim,
+  obs = obs, type = "scatter", var = "aboveground_biomass",
+  all_situations = FALSE
+)[["Wheat"]] +
   ggplot2::labs(subtitle = sprintf(
     "n = %d | nRMSE = %.1f%% | EF = %.2f | Bias = %+.2f t/ha",
     biomass$n_obs, biomass$nRMSE, biomass$EF, biomass$Bias

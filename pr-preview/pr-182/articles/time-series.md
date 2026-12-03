@@ -33,8 +33,10 @@ values are illustrative.
 
 ``` r
 
-plot(sim, obs = obs, obs_sd = example$obs_sd,
-     var = "aboveground_biomass")[["Wheat"]]
+plot(sim,
+  obs = obs, obs_sd = example$obs_sd,
+  var = "aboveground_biomass"
+)[["Wheat"]]
 ```
 
 ![](time-series_files/figure-html/unnamed-chunk-3-1.png)
