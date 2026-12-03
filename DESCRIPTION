@@ -29,7 +29,8 @@ Description: CroplotR aims at the standardization of the process of
     corresponding statistics can be computed in the same manner to assess
     the quality of the predictions of a model.
 License: file LICENSE
-URL: https://github.com/SticsRPacks/CroPlotR,
+URL: https://sticsrpacks.github.io/CroPlotR/,
+    https://github.com/SticsRPacks/CroPlotR,
     https://doi.org/10.5281/zenodo.4442330
 BugReports: https://github.com/SticsRPacks/CroPlotR/issues
 Depends:
@@ -48,7 +49,10 @@ Imports:
     tidyselect,
 	utils
 Suggests:
+    knitr,
     patchwork,
+    plotly,
+    rmarkdown,
     spelling,
     SticsRFiles (>= 1.1.3),
     testthat,
@@ -56,6 +60,6 @@ Suggests:
 Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-US
-LazyData: true
+VignetteBuilder: knitr
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.0.0
