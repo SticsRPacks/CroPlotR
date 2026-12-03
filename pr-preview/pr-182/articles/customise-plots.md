@@ -12,7 +12,8 @@ sim <- example$sim_baseline
 obs <- example$obs
 plots <- plot(sim, obs = obs, all_situations = FALSE)
 names(plots)
-#> [1] "Pea"   "Wheat"
+#> [1] "Pea"                "Wheat"              "Wheat in intercrop"
+#> [4] "Pea in intercrop"
 plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 ```
 
@@ -35,7 +36,7 @@ dev_stages <- list(
   Pea = data.frame(Date = as.Date(c("2005-11-14", "2006-05-08", "2006-06-26")), stage)
 )
 
-for (situation in names(plots)) {
+for (situation in names(dev_stages)) {
   stages <- dev_stages[[situation]]
   stages$Date <- as.POSIXct(stages$Date, tz = "UTC")
   plots[[situation]] <- plots[[situation]] +

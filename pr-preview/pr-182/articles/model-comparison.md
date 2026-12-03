@@ -1,7 +1,10 @@
 # Comparing predictions with observations
 
 A scatter plot puts observations on the horizontal axis and predictions
-on the vertical axis. Start with all situations together, or set
+on the vertical axis. The pooled fit includes wheat and pea grown alone
+and together. For harvested-organ biomass there is one measurement per
+species and cropping system, so the four points describe differences
+across situations. Start with all situations together, or set
 `all_situations = FALSE` to retrieve a plot for each one.
 
 ``` r
@@ -91,7 +94,8 @@ plot(sim, obs = obs, type = "scatter", shape_sit = "symbol")[[1]]
 
 plot(sim,
   obs = obs, type = "scatter", shape_sit = "group",
-  situation_group = list("Sole crops" = list("Wheat", "Pea"))
+  situation_group = list("Sole crops" = list("Wheat", "Pea"),
+                         "Intercrop" = list("Wheat in intercrop", "Pea in intercrop"))
 )[[1]]
 ```
 

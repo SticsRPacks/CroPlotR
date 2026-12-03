@@ -81,22 +81,29 @@ you would pass to <code><a href="https://rdrr.io/r/graphics/plot.default.html" c
 </h2>
 <p>Compute a metric per situation, then pool the matching
 observation–prediction pairs across situations. The small example
-contains only one measurement of harvestable-organ biomass per sole
-crop, so a correlation for that variable within a crop is undefined.</p>
+contains only one measurement of harvestable-organ biomass per species
+and cropping system, so a correlation for that variable within a crop is
+undefined.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim_baseline</span>, obs <span class="op">=</span> <span class="va">obs</span>, stats <span class="op">=</span> <span class="st">"RMSE"</span>, all_situations <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       group situation                variable      RMSE</span></span>
-<span><span class="co">#&gt; 1 Version_1       Pea     aboveground_biomass 1.5300001</span></span>
-<span><span class="co">#&gt; 2 Version_1       Pea harvested_organ_biomass 0.3877127</span></span>
-<span><span class="co">#&gt; 3 Version_1       Pea         leaf_area_index 1.1189106</span></span>
-<span><span class="co">#&gt; 4 Version_1     Wheat     aboveground_biomass 1.0975809</span></span>
-<span><span class="co">#&gt; 5 Version_1     Wheat harvested_organ_biomass 1.8503950</span></span>
-<span><span class="co">#&gt; 6 Version_1     Wheat         leaf_area_index 0.6071347</span></span>
+<span><span class="co">#&gt;        group          situation                variable      RMSE</span></span>
+<span><span class="co">#&gt; 1  Version_1                Pea     aboveground_biomass 1.5300001</span></span>
+<span><span class="co">#&gt; 2  Version_1                Pea harvested_organ_biomass 0.3877127</span></span>
+<span><span class="co">#&gt; 3  Version_1                Pea         leaf_area_index 1.1189106</span></span>
+<span><span class="co">#&gt; 4  Version_1              Wheat     aboveground_biomass 1.0975809</span></span>
+<span><span class="co">#&gt; 5  Version_1              Wheat harvested_organ_biomass 1.8503950</span></span>
+<span><span class="co">#&gt; 6  Version_1              Wheat         leaf_area_index 0.6071347</span></span>
+<span><span class="co">#&gt; 7  Version_1 Wheat in intercrop     aboveground_biomass 0.1877201</span></span>
+<span><span class="co">#&gt; 8  Version_1 Wheat in intercrop harvested_organ_biomass 0.2153050</span></span>
+<span><span class="co">#&gt; 9  Version_1 Wheat in intercrop         leaf_area_index 0.3163086</span></span>
+<span><span class="co">#&gt; 10 Version_1   Pea in intercrop     aboveground_biomass 0.5848809</span></span>
+<span><span class="co">#&gt; 11 Version_1   Pea in intercrop harvested_organ_biomass 0.3244776</span></span>
+<span><span class="co">#&gt; 12 Version_1   Pea in intercrop         leaf_area_index 0.2813294</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim_baseline</span>, obs <span class="op">=</span> <span class="va">obs</span>, stats <span class="op">=</span> <span class="st">"RMSE"</span>, all_situations <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       group      situation                variable      RMSE</span></span>
-<span><span class="co">#&gt; 1 Version_1 all_situations     aboveground_biomass 1.3314624</span></span>
-<span><span class="co">#&gt; 2 Version_1 all_situations harvested_organ_biomass 1.3368401</span></span>
-<span><span class="co">#&gt; 3 Version_1 all_situations         leaf_area_index 0.9001593</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 Version_1 all_situations     aboveground_biomass 0.9448386</span></span>
+<span><span class="co">#&gt; 2 Version_1 all_situations harvested_organ_biomass 0.9651327</span></span>
+<span><span class="co">#&gt; 3 Version_1 all_situations         leaf_area_index 0.6312408</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="compare-runs-and-plot-their-scores">Compare runs and plot their scores<a class="anchor" aria-label="anchor" href="#compare-runs-and-plot-their-scores"></a>

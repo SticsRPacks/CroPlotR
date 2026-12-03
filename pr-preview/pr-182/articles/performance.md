@@ -17,24 +17,31 @@ obs <- example$obs
 
 Compute a metric per situation, then pool the matching
 observation–prediction pairs across situations. The small example
-contains only one measurement of harvestable-organ biomass per sole
-crop, so a correlation for that variable within a crop is undefined.
+contains only one measurement of harvestable-organ biomass per species
+and cropping system, so a correlation for that variable within a crop is
+undefined.
 
 ``` r
 
 summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = FALSE)
-#>       group situation                variable      RMSE
-#> 1 Version_1       Pea     aboveground_biomass 1.5300001
-#> 2 Version_1       Pea harvested_organ_biomass 0.3877127
-#> 3 Version_1       Pea         leaf_area_index 1.1189106
-#> 4 Version_1     Wheat     aboveground_biomass 1.0975809
-#> 5 Version_1     Wheat harvested_organ_biomass 1.8503950
-#> 6 Version_1     Wheat         leaf_area_index 0.6071347
+#>        group          situation                variable      RMSE
+#> 1  Version_1                Pea     aboveground_biomass 1.5300001
+#> 2  Version_1                Pea harvested_organ_biomass 0.3877127
+#> 3  Version_1                Pea         leaf_area_index 1.1189106
+#> 4  Version_1              Wheat     aboveground_biomass 1.0975809
+#> 5  Version_1              Wheat harvested_organ_biomass 1.8503950
+#> 6  Version_1              Wheat         leaf_area_index 0.6071347
+#> 7  Version_1 Wheat in intercrop     aboveground_biomass 0.1877201
+#> 8  Version_1 Wheat in intercrop harvested_organ_biomass 0.2153050
+#> 9  Version_1 Wheat in intercrop         leaf_area_index 0.3163086
+#> 10 Version_1   Pea in intercrop     aboveground_biomass 0.5848809
+#> 11 Version_1   Pea in intercrop harvested_organ_biomass 0.3244776
+#> 12 Version_1   Pea in intercrop         leaf_area_index 0.2813294
 summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = TRUE)
 #>       group      situation                variable      RMSE
-#> 1 Version_1 all_situations     aboveground_biomass 1.3314624
-#> 2 Version_1 all_situations harvested_organ_biomass 1.3368401
-#> 3 Version_1 all_situations         leaf_area_index 0.9001593
+#> 1 Version_1 all_situations     aboveground_biomass 0.9448386
+#> 2 Version_1 all_situations harvested_organ_biomass 0.9651327
+#> 3 Version_1 all_situations         leaf_area_index 0.6312408
 ```
 
 ## Compare runs and plot their scores

@@ -68,7 +68,8 @@ names(example$sim_rotation)
 
 The example includes sole-crop wheat and pea, a wheat–pea intercrop and
 a wheat–bare soil–maize succession. The simulations and observations
-originate from the bundled STICS examples. The alternative run and
+originate from the bundled STICS examples. In the comparison data, each
+species in the intercrop has its own situation. The alternative run and
 observation standard deviations are illustrative. Plant-specific rows in
 the intercrop have `Plant` and `Dominance` columns.
 

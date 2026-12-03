@@ -14,8 +14,8 @@ croplotr_example()
 
 A list containing:
 
-- `sim_baseline` and `obs`: sole-crop wheat and pea runs and
-  observations.
+- `sim_baseline` and `obs`: wheat and pea runs and observations, one
+  situation per species and cropping system (sole crop or intercrop).
 
 - `sim_alternative`: an illustrative run with predictions increased by
   10%.
