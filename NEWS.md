@@ -1,3 +1,9 @@
+# CroPlotR (development version)
+
+## NEW FEATURES
+
+- New `split_df2obs()` to split a data.frame of observations into a Cropr format list with the `cropr_observation` class. `bind_rows()` now handles this class and adds the `situation` column without `.id`.
+
 # CroPlotR 1.0.2 (2026-11-24)
 
 ## IMPROVEMENTS
