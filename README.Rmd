@@ -52,7 +52,7 @@ plot(sim_baseline, obs = obs, var = "aboveground_biomass")[["Wheat"]] +
 
 ## Compare two runs against observations
 
-One call compares predictions for every shared variable across both crops. Each panel shows a different variable. For illustration, the alternative run increases baseline predictions by 10%.
+One call compares predictions for every shared variable for wheat and pea grown alone and together. The harvested-organ panel pools four measurements, one per crop and management combination. For illustration, the alternative run increases baseline predictions by 10%.
 
 ```{r compare-runs, fig.width=8, fig.height=4.5, fig.alt="Three panels compare observed and predicted biomass and leaf area index for the baseline and alternative runs."}
 sim_alternative <- example$sim_alternative

@@ -34,7 +34,7 @@ dev_stages <- list(
   Pea = data.frame(Date = as.Date(c("2005-11-14", "2006-05-08", "2006-06-26")), stage)
 )
 
-for (situation in names(plots)) {
+for (situation in names(dev_stages)) {
   stages <- dev_stages[[situation]]
   stages$Date <- as.POSIXct(stages$Date, tz = "UTC")
   plots[[situation]] <- plots[[situation]] +

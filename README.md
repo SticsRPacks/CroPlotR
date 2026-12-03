@@ -41,14 +41,17 @@ plot(sim_baseline, obs = obs, var = "aboveground_biomass")[["Wheat"]] +
 
 ## Compare two runs against observations
 
-One call compares predictions for every shared variable across both
-crops. Each panel shows a different variable. For illustration, the
-alternative run increases baseline predictions by 10%.
+One call compares predictions for every shared variable for wheat and
+pea grown alone and together. The harvested-organ panel pools four
+measurements, one per crop and management combination. For illustration,
+the alternative run increases baseline predictions by 10%.
 
 ``` r
 sim_alternative <- example$sim_alternative
-plots <- plot(Baseline = sim_baseline, Alternative = sim_alternative,
-              obs = obs, type = "scatter")
+plots <- plot(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, type = "scatter"
+)
 
 plots[[1]] + ggplot2::theme(legend.position = "bottom")
 ```

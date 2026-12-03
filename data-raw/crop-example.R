@@ -34,4 +34,22 @@ objects <- c(
   sim_intercrop = "sim_intercrop", obs_intercrop = "obs_intercrop"
 )
 example <- lapply(objects, function(name) prepare(source_data[[name]]))
+# For comparisons across management systems, each species in the mixture is
+# a separate situation with its own matching measurements. Keep the original
+# two-species tables for examples that plot the intercrop as one stand.
+for (crop in c("Wheat", "Pea")) {
+  situation <- paste(crop, "in intercrop")
+  select_crop <- function(df) {
+    df[df$Plant == crop, setdiff(names(df), "Dominance"), drop = FALSE]
+  }
+  sim <- select_crop(example$sim_intercrop[[1]])
+  obs <- select_crop(example$obs_intercrop[[1]])
+  example$sim_baseline[[situation]] <- sim
+  example$obs[[situation]] <- obs
+  quantities <- c("leaf_area_index", "aboveground_biomass", "harvested_organ_biomass")
+  sim[quantities] <- sim[quantities] * 1.1
+  obs[quantities] <- obs[quantities] * 0.2
+  example$sim_alternative[[situation]] <- sim
+  example$obs_sd[[situation]] <- obs
+}
 saveRDS(example, "inst/extdata/crop-example.rds", version = 2)

@@ -23,7 +23,7 @@ obs <- example$obs
 
 ## Choose the scale of the comparison
 
-Compute a metric per situation, then pool the matching observation–prediction pairs across situations. The small example contains only one measurement of harvestable-organ biomass per sole crop, so a correlation for that variable within a crop is undefined.
+Compute a metric per situation, then pool the matching observation–prediction pairs across situations. The small example contains only one measurement of harvestable-organ biomass per species and cropping system, so a correlation for that variable within a crop is undefined.
 
 ```{r}
 summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = FALSE)

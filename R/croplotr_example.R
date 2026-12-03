@@ -5,7 +5,8 @@
 #' STICS examples and use descriptive variable and situation names.
 #'
 #' @return A list containing:
-#' * `sim_baseline` and `obs`: sole-crop wheat and pea runs and observations.
+#' * `sim_baseline` and `obs`: wheat and pea runs and observations, one situation
+#'   per species and cropping system (sole crop or intercrop).
 #' * `sim_alternative`: an illustrative run with predictions increased by 10%.
 #' * `obs_sd`: illustrative standard deviations equal to 20% of observations.
 #' * `sim_rotation`: successive wheat, bare soil and maize simulations.

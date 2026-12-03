@@ -9,7 +9,8 @@ croplotr_example()
 \value{
 A list containing:
 \itemize{
-\item \code{sim_baseline} and \code{obs}: sole-crop wheat and pea runs and observations.
+\item \code{sim_baseline} and \code{obs}: wheat and pea runs and observations, one situation
+per species and cropping system (sole crop or intercrop).
 \item \code{sim_alternative}: an illustrative run with predictions increased by 10\%.
 \item \code{obs_sd}: illustrative standard deviations equal to 20\% of observations.
 \item \code{sim_rotation}: successive wheat, bare soil and maize simulations.
