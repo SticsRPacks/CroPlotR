@@ -23,7 +23,9 @@ names(plots)
 plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 ```
 
-## Combine plots from several situations (USMs)
+## Combine plots into one figure
+
+### Stack plots from several situations (USMs)
 
 CroPlotR returns one time-series plot per situation. Select the situations by name and arrange their plots into one figure. Here, each row shows a different situation, and each column shows a different variable.
 
@@ -36,6 +38,20 @@ growth <- plot(
   var = c("aboveground_biomass", "leaf_area_index")
 )
 gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
+```
+
+### Put a time series and a scatter plot side by side
+
+Use patchwork to arrange two views of the same situation in a single row. Here, both plots show leaf area index for wheat.
+
+```{r}
+library(patchwork)
+trajectory <- plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
+agreement <- plot(sim,
+  obs = obs, type = "scatter", var = "leaf_area_index",
+  all_situations = FALSE
+)[["Wheat"]]
+trajectory + agreement + plot_layout(ncol = 2)
 ```
 
 ## Change the theme
@@ -88,21 +104,11 @@ for (situation in names(dev_stages)) {
 plots[["Wheat"]]
 ```
 
-## Extract a variable and combine plots
+## Extract a variable from a plot
 
 ```{r}
 scatter <- plot(sim, obs = obs, type = "scatter", all_situations = FALSE)
 extract_plot(scatter, situation = "Wheat", var = "aboveground_biomass")
-```
-
-```{r}
-library(patchwork)
-trajectory <- plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
-agreement <- plot(sim,
-  obs = obs, type = "scatter", var = "leaf_area_index",
-  all_situations = FALSE
-)[["Wheat"]]
-trajectory + agreement + plot_layout(ncol = 2)
 ```
 
 ## Inspect values interactively
