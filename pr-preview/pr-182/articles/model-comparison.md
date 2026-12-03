@@ -94,8 +94,10 @@ plot(sim, obs = obs, type = "scatter", shape_sit = "symbol")[[1]]
 
 plot(sim,
   obs = obs, type = "scatter", shape_sit = "group",
-  situation_group = list("Sole crops" = list("Wheat", "Pea"),
-                         "Intercrop" = list("Wheat in intercrop", "Pea in intercrop"))
+  situation_group = list(
+    "Sole crops" = list("Wheat", "Pea"),
+    "Intercrop" = list("Wheat in intercrop", "Pea in intercrop")
+  )
 )[[1]]
 ```
 
