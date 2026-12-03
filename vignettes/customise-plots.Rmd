@@ -30,7 +30,8 @@ CroPlotR returns one time-series plot per situation. Select the situations by na
 ```{r combine-situations, fig.width=9, fig.height=6}
 situations <- c("Wheat", "Pea")
 growth <- plot(
-  sim[situations], obs = obs[situations],
+  sim[situations],
+  obs = obs[situations],
   obs_sd = example$obs_sd[situations],
   var = c("aboveground_biomass", "leaf_area_index")
 )
