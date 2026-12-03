@@ -23,6 +23,29 @@ names(plots)
 plots[["Wheat"]] + ggplot2::labs(title = "Wheat growth")
 ```
 
+## Change the theme
+
+```{r}
+plots[["Wheat"]] + ggplot2::theme_minimal()
+```
+
+## Add performance statistics to a plot
+
+Compute the metrics from the same situation and variable shown in the scatter plot. The subtitle reports the number of matched observations, normalised RMSE, model efficiency (EF) and mean simulation bias.
+
+```{r}
+scores <- summary(sim["Wheat"], obs = obs["Wheat"],
+                  stats = c("n_obs", "nRMSE", "EF", "Bias"))
+biomass <- scores[scores$variable == "aboveground_biomass", ]
+
+plot(sim, obs = obs, type = "scatter", var = "aboveground_biomass",
+     all_situations = FALSE)[["Wheat"]] +
+  ggplot2::labs(subtitle = sprintf(
+    "n = %d | nRMSE = %.1f%% | EF = %.2f | Bias = %+.2f t/ha",
+    biomass$n_obs, biomass$nRMSE, biomass$EF, biomass$Bias
+  ))
+```
+
 ## Mark development stages
 
 For each situation, prepare a table with a `Date` column and a `stage` column. These dates are illustrative. Use the class of the wrapper's time axis for every layer you add. The STICS wrapper used here returns `POSIXct` times in UTC, so convert the stage dates before drawing the vertical lines. For a simulation that uses `Date`, keep the stages as `Date`.

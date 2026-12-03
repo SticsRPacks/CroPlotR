@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(fig.width = 7, fig.height = 4, message = FALSE, collapse = TRUE, comment = "#>")
 ```
 
-Compare the simulated trajectory with measurements taken during the growing season.
+CroPlotR returns one plot per situation (called a USM in STICS). The result is a named list, so `[["Wheat"]]` selects the plot for the situation named `Wheat`.
 
 ```{r}
 library(CroPlotR)
@@ -25,6 +25,15 @@ Observations appear as points. Use `var` to choose a variable, or omit it for a 
 
 ```{r}
 plot(sim, obs = obs, var = "leaf_area_index")[["Wheat"]]
+```
+
+## Show observation uncertainty
+
+Pass a list of standard deviations matching the observation tables. The bars span ±2 standard deviations at each measurement date. The bundled values are illustrative.
+
+```{r}
+plot(sim, obs = obs, obs_sd = example$obs_sd,
+     var = "aboveground_biomass")[["Wheat"]]
 ```
 
 ## Overlay quantities in the same units
@@ -59,11 +68,10 @@ plot(Baseline = sim, Alternative = sim_alternative, obs = obs)[["Wheat"]]
 
 ## Compare species grown together
 
-Species identifiers in `Plant` associate each observation with its simulated crop. Use the same intercrop data to inspect the seasonal trajectory and agreement at the measurement dates.
+Species identifiers in `Plant` associate each observation with its simulated crop. Use the intercrop data to inspect both species through the season.
 
 ```{r}
 sim_intercrop <- example$sim_intercrop
 obs_intercrop <- example$obs_intercrop
 plot(sim_intercrop, obs = obs_intercrop)[[1]]
-plot(sim_intercrop, obs = obs_intercrop, type = "scatter")[[1]]
 ```

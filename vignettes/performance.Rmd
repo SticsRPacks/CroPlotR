@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(fig.width = 7, fig.height = 4, message = FALSE, collapse = TRUE, comment = "#>")
 ```
 
-Use `summary()` with the same simulations and observations you would pass to `plot()`.
+Use `summary()` with the same simulations and observations you would pass to `plot()`. See `?predictor_assessment` for metric definitions.
 
 ```{r}
 library(CroPlotR)
@@ -32,7 +32,7 @@ summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = TRUE)
 
 ## Compare runs and plot their scores
 
-Name the runs to carry their labels through to the figures. Use `stats` to choose metrics, or omit it for the full table. See `?predictor_assessment` for definitions.
+Name the runs to carry their labels through to the figures. Use `stats` to choose metrics, or omit it for the full table.
 
 ```{r}
 scores <- summary(

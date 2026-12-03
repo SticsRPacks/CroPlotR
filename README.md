@@ -14,8 +14,12 @@ coverage](https://codecov.io/gh/SticsRPacks/CroPlotR/branch/main/graph/badge.svg
 <!-- badges: end -->
 
 CroPlotR turns crop model outputs and observations into time series,
-model comparisons and performance statistics. Bring your own model or
-use simulations from a CroptimizR-compatible wrapper.
+model comparisons and performance statistics. CroPlotR takes a named
+list of data frames, one per situation. A [CroptimizR model
+wrapper](https://sticsrpacks.github.io/CroptimizR/articles/Designing_a_model_wrapper.html)
+provides simulations in this format through `result$sim_list`. [Getting
+started](https://sticsrpacks.github.io/CroPlotR/articles/CroPlotR.html)
+shows how to prepare your own tables.
 
 ``` r
 # install.packages("pak")
@@ -25,8 +29,9 @@ pak::pak("SticsRPacks/CroPlotR")
 ## Follow a crop through the season
 
 The bundled example contains wheat and pea simulations and field
-observations. Load them explicitly, then plot wheat biomass over time.
-Points mark the measurement dates.
+observations. Compare simulated biomass and leaf area with observations
+for wheat and pea. The bars show ±2 illustrative observation standard
+deviations.
 
 ``` r
 library(CroPlotR)
@@ -34,11 +39,16 @@ example <- croplotr_example()
 sim_baseline <- example$sim_baseline
 obs <- example$obs
 
-plot(sim_baseline, obs = obs, var = "aboveground_biomass")[["Wheat"]] +
-  ggplot2::labs(title = "Wheat growth", y = "Aboveground biomass (t/ha)")
+situations <- c("Wheat", "Pea")
+growth <- plot(
+  sim_baseline[situations], obs = obs[situations],
+  obs_sd = example$obs_sd[situations],
+  var = c("aboveground_biomass", "leaf_area_index")
+)
+gridExtra::grid.arrange(grobs = unname(growth), ncol = 1)
 ```
 
-<img src="man/figures/README-wheat-growth-1.png" alt="Wheat aboveground biomass through the growing season with observed biomass at four measurement dates." width="100%" />
+<img src="man/figures/README-wheat-growth-1.png" alt="Four panels show biomass and leaf area for wheat and pea, with observation error bars." width="100%" />
 
 ## Compare two runs against observations
 
@@ -64,7 +74,13 @@ its theme, add a title, or draw your own layers.
 
 [Get started with your own
 data](https://sticsrpacks.github.io/CroPlotR/articles/CroPlotR.html) ·
-[Explore rotations, intercrops and other
-examples](https://sticsrpacks.github.io/CroPlotR/articles/index.html) ·
-[Function
+[Time series and
+rotations](https://sticsrpacks.github.io/CroPlotR/articles/time-series.html)
+· [Scatter
+plots](https://sticsrpacks.github.io/CroPlotR/articles/model-comparison.html)
+· [Performance
+statistics](https://sticsrpacks.github.io/CroPlotR/articles/performance.html)
+· [Customise and
+export](https://sticsrpacks.github.io/CroPlotR/articles/customise-plots.html)
+· [Function
 reference](https://sticsrpacks.github.io/CroPlotR/reference/index.html)
