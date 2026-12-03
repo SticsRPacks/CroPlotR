@@ -8,7 +8,8 @@
 #' named list of `data.frame` for each situation.
 #' See examples.
 #' @param obs  A list (each element= situation) of observations `data.frame`s
-#' (named by situation)
+#' (named by situation), or `NULL` (default) to compute only the statistics
+#' that need no observations (see details).
 #' @param stat A character vector of required statistics, "all" for all, or any
 #' of [predictor_assessment()] (e.g. `"n"` or `"RMSE"`, or both `c("n", "RMSE")`).
 #' @param all_situations Boolean (default = TRUE). If `TRUE`, computes
@@ -16,6 +17,11 @@
 #' @param all_plants Boolean (default = TRUE). If `TRUE`, computes statistics
 #' for all plants (when applicable).
 #' @param verbose Boolean. Print information during execution.
+#'
+#' @details Without observations (`obs = NULL`), only the statistics that use
+#' the simulated values alone are computed (`mean_sim`, `sd_sim`, `CV_sim`),
+#' on all simulated dates. With observations, they are computed only on the
+#' dates with observations, so both results are not comparable.
 #'
 #' @seealso All the functions used to compute the statistics:
 #' [predictor_assessment()].
@@ -41,8 +47,18 @@ statistics_situations <- function(
 
   stat <- check_stat_names(stat)
 
-  # One row per observed / simulated pair, for all groups and situations:
-  pairs <- stats_pairs(dot_args, obs, verbose = verbose)
+  if (is.null(obs) || length(obs) == 0) {
+    # No observations: statistics on the simulated values only
+    stat <- sim_only_stats(stat, verbose = verbose)
+    pairs <- stats_sim_values(dot_args)
+  } else {
+    # One row per observed / simulated pair, for all groups and situations:
+    pairs <- stats_pairs(dot_args, obs, verbose = verbose)
+  }
+
+  if (length(stat) == 0) {
+    pairs <- pairs[0, , drop = FALSE]
+  }
 
   if (nrow(pairs) == 0) {
     stats <- dplyr::tibble()
@@ -108,6 +124,94 @@ stats_pairs <- function(dot_args, obs, verbose = TRUE) {
   }
   pairs <- dplyr::rename(pairs, group = "version")
   dplyr::relocate(pairs, "group", "situation")
+}
+
+#' Keep the statistics that need no observations
+#'
+#' @param stat A character vector of statistics, already checked by
+#' [check_stat_names()]
+#' @param verbose Boolean. Print information during execution.
+#'
+#' @return The statistics of `stat` whose function has no `obs` argument. If
+#' some statistics required explicitly by the user are dropped, a warning
+#' is raised.
+#'
+#' @keywords internal
+sim_only_stats <- function(stat, verbose = TRUE) {
+  needs_obs <- function(x) {
+    vapply(x, function(s) "obs" %in% names(formals(s)), logical(1))
+  }
+  all_stats <- names(stats_description())
+  available <- all_stats[!needs_obs(all_stats)]
+
+  # "all" was asked if every statistic is there:
+  asked_all <- setequal(stat, all_stats)
+  dropped <- setdiff(stat, available)
+  stat <- intersect(stat, available)
+
+  if (length(dropped) > 0 && !asked_all) {
+    cli::cli_warn(c(
+      "No observations given, some statistics cannot be computed:",
+      "x" = "{.val {dropped}}",
+      "i" = "Available without observations: {.val {available}}"
+    ))
+  } else if (verbose && length(stat) > 0) {
+    cli::cli_alert_info(
+      "No observations given, computing {.val {stat}} on simulations only"
+    )
+  }
+
+  stat
+}
+
+#' Simulated values for all groups and situations
+#'
+#' @param dot_args A named list (each element= group, i.e. model version) of
+#' named lists (each element= situation) of simulations `data.frame`s
+#'
+#' @return A data.frame with columns group, situation, Plant, variable and
+#' Simulated, with one row per simulated value (all dates) and group.
+#'
+#' @keywords internal
+stats_sim_values <- function(dot_args) {
+  dot_args <- lapply(dot_args, unclass)
+  situations <- unique(unlist(lapply(dot_args, names)))
+
+  values <- lapply(situations, function(sit) {
+    # All groups at once, format_cropr() keeps the version column:
+    sim_sit <- lapply(dot_args, function(x) x[[sit]])
+    sim_sit <- dplyr::bind_rows(
+      sim_sit[!vapply(sim_sit, is.null, logical(1))],
+      .id = "version"
+    )
+    if (nrow(sim_sit) == 0) {
+      return(NULL)
+    }
+
+    df <- format_cropr(sim_sit, type = "dynamic", select_dyn = "sim")
+    if (is.null(df) || is.null(df$variable) || nrow(df) == 0) {
+      return(NULL)
+    }
+
+    # Sole crops are formatted without the Plant column:
+    if (!"Plant" %in% colnames(df)) {
+      plant <- unique(sim_sit$Plant)
+      if (length(plant) != 1) {
+        plant <- NA_character_
+      }
+      df$Plant <- rep(plant, nrow(df))
+    }
+
+    df$variable <- as.character(df$variable)
+    df$situation <- rep(sit, nrow(df))
+    df[, c("version", "situation", "Plant", "variable", "Simulated")]
+  })
+
+  values <- dplyr::bind_rows(values)
+  if (nrow(values) == 0) {
+    return(values)
+  }
+  dplyr::rename(values, group = "version")
 }
 
 #' Observed / simulated pairs for one situation
