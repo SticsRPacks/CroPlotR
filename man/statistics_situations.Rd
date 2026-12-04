@@ -10,7 +10,8 @@ statistics_situations(
   stat = "all",
   all_situations = TRUE,
   all_plants = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  source = c("sim", "obs")
 )
 }
 \arguments{
@@ -32,6 +33,11 @@ statistics for all situations.}
 for all plants (when applicable).}
 
 \item{verbose}{Boolean. Print information during execution.}
+
+\item{source}{\code{"sim"} (default) if \code{...} are simulations, or \code{"obs"} if
+they are observations. With \code{"obs"}, \code{obs} is ignored and only the
+statistics that need no simulations are computed (\code{n_obs}, \code{mean_obs},
+\code{sd_obs}, \code{CV_obs}).}
 }
 \value{
 A \code{\link[tibble:as_tibble]{tibble::as_tibble()}} with statistics grouped by group

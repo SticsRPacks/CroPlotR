@@ -17,6 +17,10 @@
 #' @param all_plants Boolean (default = TRUE). If `TRUE`, computes statistics
 #' for all plants (when applicable).
 #' @param verbose Boolean. Print information during execution.
+#' @param source `"sim"` (default) if `...` are simulations, or `"obs"` if
+#' they are observations. With `"obs"`, `obs` is ignored and only the
+#' statistics that need no simulations are computed (`n_obs`, `mean_obs`,
+#' `sd_obs`, `CV_obs`).
 #'
 #' @details Without observations (`obs = NULL`), only the statistics that use
 #' the simulated values alone are computed (`mean_sim`, `sd_sim`, `CV_sim`),
@@ -36,8 +40,10 @@ statistics_situations <- function(
   stat = "all",
   all_situations = TRUE,
   all_plants = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  source = c("sim", "obs")
 ) {
+  source <- match.arg(source)
   dot_args <- list(...)
 
   # Name the groups if not named:
@@ -47,10 +53,14 @@ statistics_situations <- function(
 
   stat <- check_stat_names(stat)
 
-  if (is.null(obs) || length(obs) == 0) {
+  if (source == "obs") {
+    # Observations only: statistics on the observed values only
+    stat <- single_source_stats(stat, source = "obs", verbose = verbose)
+    pairs <- stats_values(dot_args, source = "obs", verbose = verbose)
+  } else if (is.null(obs) || length(obs) == 0) {
     # No observations: statistics on the simulated values only
-    stat <- sim_only_stats(stat, verbose = verbose)
-    pairs <- stats_sim_values(dot_args, verbose = verbose)
+    stat <- single_source_stats(stat, source = "sim", verbose = verbose)
+    pairs <- stats_values(dot_args, source = "sim", verbose = verbose)
   } else {
     # One row per observed / simulated pair, for all groups and situations:
     pairs <- stats_pairs(dot_args, obs, verbose = verbose)
@@ -130,56 +140,78 @@ stats_pairs <- function(dot_args, obs, verbose = TRUE) {
 #'
 #' @param stat A character vector of statistics, already checked by
 #' [check_stat_names()]
+#' @param source `"sim"` to keep the statistics that need no observations, or
+#' `"obs"` to keep the ones that need no simulations.
 #' @param verbose Boolean. Print information during execution.
 #'
-#' @return The statistics of `stat` whose function has no `obs` argument. If
-#' some statistics required explicitly by the user are dropped, a warning
-#' is raised.
+#' @return The statistics of `stat` whose function has no `obs` argument
+#' (`source = "sim"`) or no `sim` argument (`source = "obs"`). If some
+#' statistics required explicitly by the user are dropped, a warning is
+#' raised.
 #'
 #' @keywords internal
-sim_only_stats <- function(stat, verbose = TRUE) {
-  needs_obs <- function(x) {
-    vapply(x, function(s) "obs" %in% names(formals(s)), logical(1))
+single_source_stats <- function(stat, source = c("sim", "obs"), verbose = TRUE) {
+  source <- match.arg(source)
+  missing_arg <- if (source == "sim") "obs" else "sim"
+  needs_missing <- function(x) {
+    vapply(x, function(s) missing_arg %in% names(formals(s)), logical(1))
   }
   all_stats <- names(stats_description())
-  available <- all_stats[!needs_obs(all_stats)]
+  available <- all_stats[!needs_missing(all_stats)]
 
   # "all" was asked if every statistic is there:
   asked_all <- setequal(stat, all_stats)
   dropped <- setdiff(stat, available)
   stat <- intersect(stat, available)
 
+  if (source == "sim") {
+    msg_missing <- "No observations given"
+    msg_without <- "without observations"
+    msg_on <- "simulations"
+  } else {
+    msg_missing <- "No simulations given"
+    msg_without <- "without simulations"
+    msg_on <- "observations"
+  }
+
   if (length(dropped) > 0 && !asked_all) {
     cli::cli_warn(c(
-      "No observations given, some statistics cannot be computed:",
+      "{msg_missing}, some statistics cannot be computed:",
       "x" = "{.val {dropped}}",
-      "i" = "Available without observations: {.val {available}}"
+      "i" = "Available {msg_without}: {.val {available}}"
     ))
   } else if (verbose && length(stat) > 0) {
     cli::cli_alert_info(
-      "No observations given, computing {.val {stat}} on simulations only"
+      "{msg_missing}, computing {.val {stat}} on {msg_on} only"
     )
   }
 
   stat
 }
 
-#' Simulated values for all groups and situations
+#' Simulated or observed values for all groups and situations
 #'
 #' @param dot_args A named list (each element= group, i.e. model version) of
-#' named lists (each element= situation) of simulations `data.frame`s
+#' named lists (each element= situation) of simulations (or observations)
+#' `data.frame`s
+#' @param source `"sim"` if `dot_args` holds simulations, `"obs"` if it holds
+#' observations.
 #' @param verbose Boolean. Print information during execution.
 #'
 #' @return A data.frame with columns group, situation, Plant, variable and
-#' Simulated, with one row per simulated value (all dates) and group.
+#' Simulated (`source = "sim"`) or Observed (`source = "obs"`), with one row
+#' per value (all dates) and group.
 #'
 #' @keywords internal
-stats_sim_values <- function(dot_args, verbose = TRUE) {
+stats_values <- function(dot_args, source = c("sim", "obs"), verbose = TRUE) {
+  source <- match.arg(source)
+  value_col <- if (source == "sim") "Simulated" else "Observed"
   dot_args <- lapply(dot_args, unclass)
   situations <- unique(unlist(lapply(dot_args, names)))
 
   values <- lapply(situations, function(sit) {
-    # All groups at once, format_cropr() keeps the version column:
+    # All groups at once, format_cropr() keeps the version column. Observations
+    # have the same format, so they are formatted as simulations too:
     sim_sit <- lapply(dot_args, function(x) x[[sit]])
     sim_sit <- dplyr::bind_rows(
       sim_sit[!vapply(sim_sit, is.null, logical(1))],
@@ -208,7 +240,8 @@ stats_sim_values <- function(dot_args, verbose = TRUE) {
 
     df$variable <- as.character(df$variable)
     df$situation <- rep(sit, nrow(df))
-    df[, c("version", "situation", "Plant", "variable", "Simulated")]
+    df[[value_col]] <- df$Simulated
+    df[, c("version", "situation", "Plant", "variable", value_col)]
   })
 
   values <- dplyr::bind_rows(values)
