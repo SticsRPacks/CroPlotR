@@ -8,7 +8,9 @@
 #' each being a named list of `data.frame` for each situation.
 #' See examples.
 #' @param obs  A list (each element= situation) of observations `data.frame`s
-#' (named by situation)
+#' (named by situation). If `NULL` (default), only the statistics that need
+#' no observations are computed (`mean_sim`, `sd_sim`, `CV_sim`), on all
+#' simulated dates (see details).
 #' @param stats A character vector of required statistics, "all" for all,
 #' or any of [predictor_assessment()].
 #' @param all_situations Boolean (default = TRUE). If `TRUE`,
@@ -17,6 +19,11 @@
 #' @param stat `r lifecycle::badge("deprecated")` `stat` is no
 #'   longer supported, use `stats` instead.
 #' @return A list of statistics `data.frame`s named by situation
+#'
+#' @details With observations, all statistics are computed only on the dates
+#' with observations, so `mean_sim` is the mean of the simulations on these
+#' dates. Without observations, `mean_sim`, `sd_sim` and `CV_sim` are computed
+#' on all simulated dates: both results are not comparable.
 #'
 #' @seealso All the functions used to compute the statistics:
 #' [predictor_assessment()].
@@ -44,10 +51,13 @@
 #'
 #' # Only R2 and nRMSE for one group:
 #' summary(sim, obs = obs, stats = c("R2", "nRMSE"))
+#'
+#' # Without observations, statistics on the simulations only:
+#' summary(sim)
 #' }
 summary.cropr_simulation <- function(
   ...,
-  obs,
+  obs = NULL,
   stats = "all",
   all_situations = TRUE,
   verbose = TRUE,

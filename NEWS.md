@@ -3,6 +3,7 @@
 ## NEW FEATURES
 
 - New `split_df2obs()` to split a data.frame of observations into a Cropr format list with the `cropr_observation` class. `bind_rows()` now handles this class and adds the `situation` column without `.id`.
+- `summary()` can now be called without observations (`summary(sim)`): it computes the statistics that need no observations (`mean_sim`, `sd_sim`, `CV_sim`) on all simulated dates. Before, `obs` was required, and `obs = NULL` returned an empty table.
 
 # CroPlotR 1.0.2 (2026-11-24)
 
