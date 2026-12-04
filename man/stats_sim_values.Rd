@@ -4,11 +4,13 @@
 \alias{stats_sim_values}
 \title{Simulated values for all groups and situations}
 \usage{
-stats_sim_values(dot_args)
+stats_sim_values(dot_args, verbose = TRUE)
 }
 \arguments{
 \item{dot_args}{A named list (each element= group, i.e. model version) of
 named lists (each element= situation) of simulations \code{data.frame}s}
+
+\item{verbose}{Boolean. Print information during execution.}
 }
 \value{
 A data.frame with columns group, situation, Plant, variable and

@@ -50,7 +50,7 @@ statistics_situations <- function(
   if (is.null(obs) || length(obs) == 0) {
     # No observations: statistics on the simulated values only
     stat <- sim_only_stats(stat, verbose = verbose)
-    pairs <- stats_sim_values(dot_args)
+    pairs <- stats_sim_values(dot_args, verbose = verbose)
   } else {
     # One row per observed / simulated pair, for all groups and situations:
     pairs <- stats_pairs(dot_args, obs, verbose = verbose)
@@ -168,12 +168,13 @@ sim_only_stats <- function(stat, verbose = TRUE) {
 #'
 #' @param dot_args A named list (each element= group, i.e. model version) of
 #' named lists (each element= situation) of simulations `data.frame`s
+#' @param verbose Boolean. Print information during execution.
 #'
 #' @return A data.frame with columns group, situation, Plant, variable and
 #' Simulated, with one row per simulated value (all dates) and group.
 #'
 #' @keywords internal
-stats_sim_values <- function(dot_args) {
+stats_sim_values <- function(dot_args, verbose = TRUE) {
   dot_args <- lapply(dot_args, unclass)
   situations <- unique(unlist(lapply(dot_args, names)))
 
@@ -188,7 +189,10 @@ stats_sim_values <- function(dot_args) {
       return(NULL)
     }
 
-    df <- format_cropr(sim_sit, type = "dynamic", select_dyn = "sim")
+    df <- format_cropr(
+      sim_sit,
+      type = "dynamic", select_dyn = "sim", verbose = verbose
+    )
     if (is.null(df) || is.null(df$variable) || nrow(df) == 0) {
       return(NULL)
     }
