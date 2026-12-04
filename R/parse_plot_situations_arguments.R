@@ -24,10 +24,7 @@ parse_plot_situations_args <- function(
     several.ok = FALSE
   )
 
-  # Now that we have one data.frame only, we can test if we have
-  # observations / obs_sd:
   is_obs <- !is.null(obs) && all(sapply(obs, function(x) nrow(x) > 0))
-  is_obs_sd <- !is.null(obs_sd) && all(sapply(obs, function(x) nrow(x) > 0))
 
   ok <- vapply(dot_args, inherits, logical(1), what = "cropr_simulation")
 
@@ -208,8 +205,7 @@ parse_plot_situations_args <- function(
       one_version = one_version,
       has_distinct_situations = has_distinct_situations,
       common_situations_models = common_situations_models,
-      is_obs = is_obs,
-      is_obs_sd = is_obs_sd
+      is_obs = is_obs
     )
   )
 }

@@ -6,7 +6,7 @@
 \usage{
 \method{summary}{cropr_simulation}(
   ...,
-  obs,
+  obs = NULL,
   stats = "all",
   all_situations = TRUE,
   verbose = TRUE,
@@ -19,7 +19,9 @@ each being a named list of \code{data.frame} for each situation.
 See examples.}
 
 \item{obs}{A list (each element= situation) of observations \code{data.frame}s
-(named by situation)}
+(named by situation). If \code{NULL} (default), only the statistics that need
+no observations are computed (\code{mean_sim}, \code{sd_sim}, \code{CV_sim}), on all
+simulated dates (see details).}
 
 \item{stats}{A character vector of required statistics, "all" for all,
 or any of \code{\link[=predictor_assessment]{predictor_assessment()}}.}
@@ -39,6 +41,12 @@ A list of statistics \code{data.frame}s named by situation
 Summary statistics for one or several situations with
 observations, eventually grouped
 by a model version (or any group actually)
+}
+\details{
+With observations, all statistics are computed only on the dates
+with observations, so \code{mean_sim} is the mean of the simulations on these
+dates. Without observations, \code{mean_sim}, \code{sd_sim} and \code{CV_sim} are computed
+on all simulated dates: both results are not comparable.
 }
 \examples{
 \dontrun{
@@ -61,6 +69,9 @@ summary(sim1 = sim, sim2 = sim, obs = obs)
 
 # Only R2 and nRMSE for one group:
 summary(sim, obs = obs, stats = c("R2", "nRMSE"))
+
+# Without observations, statistics on the simulations only:
+summary(sim)
 }
 }
 \seealso{

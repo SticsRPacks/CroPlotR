@@ -101,8 +101,7 @@ plot_dynamic <- function(df_data, sit, successive, title = NULL) {
     df_data,
     ggplot2::aes(x = .data$Date)
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free_y")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -122,7 +121,10 @@ plot_dynamic <- function(df_data, sit, successive, title = NULL) {
   }
   title <- make_multiline_title(title)
   p <- p +
-    ggplot2::ggtitle(title)
+    ggplot2::ggtitle(title) +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(p, var = "var", scales = "free_y")
+
   return(p)
 }
 
@@ -134,8 +136,7 @@ plot_dynamic_mixture <- function(df_data, sit, successive, title = NULL) {
       colour = paste(.data$Dominance, ":", .data$Plant)
     )
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free_y")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -157,7 +158,13 @@ plot_dynamic_mixture <- function(df_data, sit, successive, title = NULL) {
   title <- make_multiline_title(title)
   p <- p +
     ggplot2::ggtitle(title) +
-    ggplot2::labs(colour = "Plant")
+    ggplot2::labs(colour = "Plant") +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free_y",
+    legend_labels = unique(paste(df_data$Dominance, ":", df_data$Plant))
+  )
   return(p)
 }
 
@@ -171,8 +178,7 @@ plot_dynamic_mixture_overlap <- function(df_data, sit, successive, title = NULL)
       shape = paste(.data$Dominance, ": ", .data$Plant)
     )
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$group_var, scales = "free")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -208,7 +214,16 @@ plot_dynamic_mixture_overlap <- function(df_data, sit, successive, title = NULL)
       # add override.aes = list(shape = NA) in prev guide_legend?
       linetype = ggplot2::guide_legend(title = "Plant", order = 1),
       shape = ggplot2::guide_legend(title = "Plant", order = 1)
+    ) +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(
+    p, "group_var",
+    scales = "free",
+    legend_labels = c(
+      unique(as.character(df_data$var)),
+      unique(paste(df_data$Dominance, ": ", df_data$Plant))
     )
+  )
   return(p)
 }
 
@@ -218,8 +233,7 @@ plot_dynamic_versions <- function(df_data, sit, successive, title = NULL) {
     df_data,
     ggplot2::aes(x = .data$Date, colour = .data$version)
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -252,7 +266,13 @@ plot_dynamic_versions <- function(df_data, sit, successive, title = NULL) {
         override.aes = list(shape = NA)
       ),
       shape = ggplot2::guide_legend(title = "Observations")
-    )
+    ) +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = c(unique(df_data$version), "Observed Value")
+  )
   return(p)
 }
 
@@ -261,8 +281,7 @@ plot_dynamic_overlap <- function(df_data, sit, successive, title = NULL) {
     df_data,
     ggplot2::aes(x = .data$Date, colour = .data$var)
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$group_var, scales = "free")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -288,7 +307,13 @@ plot_dynamic_overlap <- function(df_data, sit, successive, title = NULL) {
   title <- make_multiline_title(title)
   p <- p +
     ggplot2::labs(colour = "Variable") +
-    ggplot2::ggtitle(title)
+    ggplot2::ggtitle(title) +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(
+    p,
+    var = "group_var", scales = "free",
+    legend_labels = unique(as.character(df_data$var))
+  )
   return(p)
 }
 
@@ -309,8 +334,7 @@ plot_dynamic_versions_overlap <- function(df_data, sit, successive, title = NULL
       linetype = .data$version
     )
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$group_var, scales = "free")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -335,8 +359,17 @@ plot_dynamic_versions_overlap <- function(df_data, sit, successive, title = NULL
   title <- make_multiline_title(title)
   p <- p +
     ggplot2::ggtitle(title) +
-    ggplot2::labs(colour = "Variable", linetype = "Version")
+    ggplot2::labs(colour = "Variable", linetype = "Version") +
+    ggplot2::theme_get()
 
+  p <- add_facet_wrap(
+    p,
+    var = "group_var", scales = "free",
+    legend_labels = c(
+      unique(as.character(df_data$var)),
+      unique(df_data$version)
+    )
+  )
   return(p)
 }
 
@@ -349,8 +382,7 @@ plot_dynamic_mixture_versions <- function(df_data, sit, successive, title = NULL
       linetype = .data$version
     )
   ) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated)) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::geom_line(ggplot2::aes(y = .data$Simulated))
 
   p <- add_vertical_lines(df_data, successive, p)
 
@@ -376,6 +408,15 @@ plot_dynamic_mixture_versions <- function(df_data, sit, successive, title = NULL
     ggplot2::labs(
       colour = "Plant",
       linetype = "Version"
+    ) +
+    ggplot2::theme_get()
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = c(
+      unique(paste(df_data$Dominance, ":", df_data$Plant)),
+      unique(df_data$version)
     )
+  )
   return(p)
 }
