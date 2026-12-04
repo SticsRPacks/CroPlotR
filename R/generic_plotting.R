@@ -98,7 +98,6 @@ plot_situations <- function(..., obs = NULL, obs_sd = NULL,
   has_distinct_situations <- args_list$has_distinct_situations
   common_situations_models <- args_list$common_situations_models
   is_obs <- args_list$is_obs
-  is_obs_sd <- args_list$is_obs_sd
 
   situations_outputs <- cat_with_situation(
     dot_args, obs, obs_sd, all_situations, v_names
@@ -170,6 +169,7 @@ plot_situations <- function(..., obs = NULL, obs_sd = NULL,
   p <- list()
   for (i in common_situations_models) {
     sim_situation <- formated_situation_list[[i]]
+    is_obs_sd <- "Obs_SD" %in% names(sim_situation)
     mixture <- detect_mixture(sim_situation)
 
     plot_title <- if (!is.null(title)) {

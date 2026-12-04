@@ -109,7 +109,7 @@ generic_formatting <- function(
   }
 
   # Rename variable to var
-  lvls <- if (is.null(variable)) unique(df$variable) else variable
+  lvls <- if (is.null(variable)) unique(df$variable) else unique(subst_parenth(variable))
   df <- df %>%
     dplyr::rename(var = variable) %>%
     dplyr::mutate(var = factor(as.character(var), levels = lvls))

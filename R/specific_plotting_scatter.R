@@ -80,11 +80,11 @@ compute_axis_bounds <- function(df_data, reference_var, y_var_type, is_obs_sd) {
   if (is_obs_sd && reference_var == "Observed") {
     # Update xaxis min and max in case of addition of error bars
     df_min <- df_data %>%
-      mutate(barmin = .data$Observed - 2 * .data$Obs_SD) %>%
+      mutate(barmin = .data$Observed - 2 * dplyr::coalesce(.data$Obs_SD, 0)) %>%
       group_by(.data$var) %>%
       summarise(across(where(is.numeric), min))
     df_max <- df_data %>%
-      mutate(barmax = .data$Observed + 2 * .data$Obs_SD) %>%
+      mutate(barmax = .data$Observed + 2 * dplyr::coalesce(.data$Obs_SD, 0)) %>%
       group_by(.data$var) %>%
       summarise(across(where(is.numeric), max))
     xaxis_min <- df_min[["barmin"]] - 0.05 * df_min[["barmin"]]
@@ -227,6 +227,24 @@ give_y_var_type <- function(select_scat) {
   return(y_var_type)
 }
 
+has_scatter_fit <- function(data, reference_var) {
+  groups <- data$var
+  if ("version" %in% names(data)) {
+    groups <- interaction(groups, data$version)
+  }
+  distinct_x <- tapply(data[[reference_var]], groups, dplyr::n_distinct, na.rm = TRUE)
+  any(distinct_x >= 2L, na.rm = TRUE)
+}
+
+# An entirely empty smoothing layer can fail with facetted position scales.
+scatter_fit <- function(data, reference_var, ...) {
+  if (has_scatter_fit(data, reference_var)) {
+    layer <- ggplot2::geom_smooth(...)
+    layer$croplotr_fit_reference <- reference_var
+    layer
+  }
+}
+
 #' @keywords internal
 #' @description Give the plot specification (aesthetics, labels, legend) of a
 #' scatter plot according to the case: mixture or not, one or several versions.
@@ -340,9 +358,10 @@ build_scatter_plot <- function(
       color = "grey30", linetype = 2
     ) +
     do.call(
-      ggplot2::geom_smooth,
+      scatter_fit,
       c(
         list(
+          data = df_data, reference_var = reference_var,
           mapping = smooth_aes,
           inherit.aes = FALSE,
           method = lm,
