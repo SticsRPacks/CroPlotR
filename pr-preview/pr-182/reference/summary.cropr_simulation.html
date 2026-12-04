@@ -56,7 +56,7 @@ by a model version (or any group actually)</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'cropr_simulation'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span></span>
 <span>  <span class="va">...</span>,</span>
-<span>  <span class="va">obs</span>,</span>
+<span>  obs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stats <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  all_situations <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -76,7 +76,9 @@ See examples.</p></dd>
 
 <dt id="arg-obs">obs<a class="anchor" aria-label="anchor" href="#arg-obs"></a></dt>
 <dd><p>A list (each element= situation) of observations <code>data.frame</code>s
-(named by situation)</p></dd>
+(named by situation). If <code>NULL</code> (default), only the statistics that need
+no observations are computed (<code>mean_sim</code>, <code>sd_sim</code>, <code>CV_sim</code>), on all
+simulated dates (see details).</p></dd>
 
 
 <dt id="arg-stats">stats<a class="anchor" aria-label="anchor" href="#arg-stats"></a></dt>
@@ -101,6 +103,13 @@ longer supported, use <code>stats</code> instead.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of statistics <code>data.frame</code>s named by situation</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With observations, all statistics are computed only on the dates
+with observations, so <code>mean_sim</code> is the mean of the simulations on these
+dates. Without observations, <code>mean_sim</code>, <code>sd_sim</code> and <code>CV_sim</code> are computed
+on all simulated dates: both results are not comparable.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -130,6 +139,9 @@ longer supported, use <code>stats</code> instead.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Only R2 and nRMSE for one group:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim</span>, obs <span class="op">=</span> <span class="va">obs</span>, stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R2"</span>, <span class="st">"nRMSE"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Without observations, statistics on the simulations only:</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

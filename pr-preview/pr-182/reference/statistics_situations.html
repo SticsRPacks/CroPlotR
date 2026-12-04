@@ -75,7 +75,8 @@ See examples.</p></dd>
 
 <dt id="arg-obs">obs<a class="anchor" aria-label="anchor" href="#arg-obs"></a></dt>
 <dd><p>A list (each element= situation) of observations <code>data.frame</code>s
-(named by situation)</p></dd>
+(named by situation), or <code>NULL</code> (default) to compute only the statistics
+that need no observations (see details).</p></dd>
 
 
 <dt id="arg-stat">stat<a class="anchor" aria-label="anchor" href="#arg-stat"></a></dt>
@@ -101,6 +102,13 @@ for all plants (when applicable).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> with statistics grouped by group
 (i.e. model version) and situation</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Without observations (<code>obs = NULL</code>), only the statistics that use
+the simulated values alone are computed (<code>mean_sim</code>, <code>sd_sim</code>, <code>CV_sim</code>),
+on all simulated dates. With observations, they are computed only on the
+dates with observations, so both results are not comparable.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

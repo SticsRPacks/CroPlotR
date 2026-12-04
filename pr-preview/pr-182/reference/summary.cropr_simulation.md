@@ -9,7 +9,7 @@ eventually grouped by a model version (or any group actually)
 # S3 method for class 'cropr_simulation'
 summary(
   ...,
-  obs,
+  obs = NULL,
   stats = "all",
   all_situations = TRUE,
   verbose = TRUE,
@@ -27,7 +27,9 @@ summary(
 - obs:
 
   A list (each element= situation) of observations `data.frame`s (named
-  by situation)
+  by situation). If `NULL` (default), only the statistics that need no
+  observations are computed (`mean_sim`, `sd_sim`, `CV_sim`), on all
+  simulated dates (see details).
 
 - stats:
 
@@ -50,6 +52,13 @@ summary(
 ## Value
 
 A list of statistics `data.frame`s named by situation
+
+## Details
+
+With observations, all statistics are computed only on the dates with
+observations, so `mean_sim` is the mean of the simulations on these
+dates. Without observations, `mean_sim`, `sd_sim` and `CV_sim` are
+computed on all simulated dates: both results are not comparable.
 
 ## See also
 
@@ -79,5 +88,8 @@ summary(sim1 = sim, sim2 = sim, obs = obs)
 
 # Only R2 and nRMSE for one group:
 summary(sim, obs = obs, stats = c("R2", "nRMSE"))
+
+# Without observations, statistics on the simulations only:
+summary(sim)
 } # }
 ```

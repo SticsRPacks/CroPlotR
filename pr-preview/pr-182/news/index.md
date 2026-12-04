@@ -1,5 +1,15 @@
 # Changelog
 
+## CroPlotR (development version)
+
+### NEW FEATURES
+
+- [`summary()`](https://rdrr.io/r/base/summary.html) can now be called
+  without observations (`summary(sim)`): it computes the statistics that
+  need no observations (`mean_sim`, `sd_sim`, `CV_sim`) on all simulated
+  dates. Before, `obs` was required, and `obs = NULL` returned an empty
+  table.
+
 ## CroPlotR 1.0.2 (2026-11-24)
 
 ### IMPROVEMENTS
