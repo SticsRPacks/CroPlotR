@@ -1,0 +1,63 @@
+---
+title: "Model performance statistics"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Model performance statistics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4, message = FALSE, collapse = TRUE, comment = "#>")
+```
+
+Use `summary()` with the same simulations and observations you would pass to `plot()`. See `?predictor_assessment` for metric definitions.
+
+```{r}
+library(CroPlotR)
+example <- croplotr_example()
+sim_baseline <- example$sim_baseline
+sim_alternative <- example$sim_alternative
+obs <- example$obs
+```
+
+## Choose the scale of the comparison
+
+Compute a metric per situation, then pool the matching observation–prediction pairs across situations. The small example contains only one measurement of harvestable-organ biomass per species and cropping system, so a correlation for that variable within a crop is undefined.
+
+```{r}
+summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = FALSE)
+summary(sim_baseline, obs = obs, stats = "RMSE", all_situations = TRUE)
+```
+
+## Compare runs and plot their scores
+
+Name the runs to carry their labels through to the figures. Use `stats` to choose metrics, or omit it for the full table.
+
+```{r}
+scores <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("R2", "nRMSE"), all_situations = FALSE
+)
+plot(scores)
+plot(scores, xvar = "situation", title = "Performance by crop")
+pooled <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("R2", "nRMSE"), all_situations = TRUE
+)
+plot(pooled)
+```
+
+## Compare error components and variable profiles
+
+Stack systematic and unsystematic error proportions or display them side by side. A radar chart shows how one metric varies across the three crop variables for each run.
+
+```{r}
+components <- summary(
+  Baseline = sim_baseline, Alternative = sim_alternative,
+  obs = obs, stats = c("pMSEs", "pMSEu"), all_situations = FALSE
+)
+plot(components, xvar = "situation", group_bar = "stack")
+plot(components, xvar = "situation", group_bar = "dodge")
+plot(pooled, type = "radar", crit_radar = "nRMSE", title = "Normalised RMSE")
+```

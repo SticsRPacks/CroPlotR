@@ -8,3 +8,6 @@
 ^doc$
 LICENCE
 ^CITATION\.cff$
+^data-raw$
+^_pkgdown\.yml$
+^docs$
