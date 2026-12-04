@@ -1,7 +1,8 @@
 test_that("a single matched observation renders without a regression", {
   dates <- as.Date("2024-01-01") + 0:2
   sim <- structure(list(Field = data.frame(Date = dates, AZnit_5 = 1:3)),
-                   class = "cropr_simulation")
+    class = "cropr_simulation"
+  )
   obs <- list(Field = data.frame(Date = dates[2], AZnit_5 = 2))
 
   p <- plot(sim, obs = obs, type = "scatter", var = "AZnit(5)")[[1]]
@@ -26,8 +27,10 @@ test_that("partial observation SDs retain points and draw available bars", {
   bars <- built$data[[length(built$data)]]
   expect_equal(sum(is.finite(bars$xmin) & is.finite(bars$xmax)), 1L)
 
-  p <- plot(sim, obs = obs, obs_sd = obs_sd, type = "scatter",
-            var = "nitrogen")[[1]]
+  p <- plot(sim,
+    obs = obs, obs_sd = obs_sd, type = "scatter",
+    var = "nitrogen"
+  )[[1]]
   expect_equal(nrow(ggplot2::ggplot_build(p)$data[[1]]), 3L)
 })
 

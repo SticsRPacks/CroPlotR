@@ -353,15 +353,19 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
       dplyr::select(-tidyselect::any_of(rem_vars)) %>%
       reshape2::melt(id.vars = melt_vars, na.rm = TRUE, value.name = "Observed")
 
-    sd_vars <- intersect(setdiff(names(obs_sd), c(melt_vars, rem_vars)),
-                         as.character(obs$variable))
+    sd_vars <- intersect(
+      setdiff(names(obs_sd), c(melt_vars, rem_vars)),
+      as.character(obs$variable)
+    )
     is_obs_sd <- is_obs_sd && length(sd_vars) > 0L
     if (is_obs_sd) {
       obs_sd <-
         obs_sd %>%
         dplyr::select(-tidyselect::any_of(rem_vars)) %>%
-        reshape2::melt(id.vars = melt_vars, measure.vars = sd_vars,
-                      na.rm = TRUE, value.name = "Obs_SD")
+        reshape2::melt(
+          id.vars = melt_vars, measure.vars = sd_vars,
+          na.rm = TRUE, value.name = "Obs_SD"
+        )
     }
 
     if (select_dyn == "obs" || select_dyn == "common" || type == "scatter") {
