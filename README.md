@@ -21,6 +21,8 @@ provides simulations in this format through `result$sim_list`. [Getting
 started](https://sticsrpacks.github.io/CroPlotR/articles/CroPlotR.html)
 shows how to prepare your own tables.
 
+## Installation
+
 ``` r
 # install.packages("pak")
 pak::pak("SticsRPacks/CroPlotR")
@@ -86,3 +88,20 @@ statistics](https://sticsrpacks.github.io/CroPlotR/articles/performance.html)
 export](https://sticsrpacks.github.io/CroPlotR/articles/customise-plots.html)
 · [Function
 reference](https://sticsrpacks.github.io/CroPlotR/reference/index.html)
+
+## Getting help
+
+For questions, bug reports or suggestions, open a [CroPlotR
+issue](https://github.com/SticsRPacks/CroPlotR/issues).
+
+## Citation
+
+If you use CroPlotR in a publication or report, run
+`citation("CroPlotR")` in R to get the citation for your installed
+version.
+
+## Code of conduct
+
+The [SticsRPacks Code of
+Conduct](https://github.com/SticsRPacks/.github/blob/HEAD/CODE_OF_CONDUCT.md)
+applies to participation in CroPlotR.
