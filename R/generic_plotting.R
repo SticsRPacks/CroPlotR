@@ -98,7 +98,6 @@ plot_situations <- function(..., obs = NULL, obs_sd = NULL,
   has_distinct_situations <- args_list$has_distinct_situations
   common_situations_models <- args_list$common_situations_models
   is_obs <- args_list$is_obs
-  is_obs_sd <- args_list$is_obs_sd
 
   situations_outputs <- cat_with_situation(
     dot_args, obs, obs_sd, all_situations, v_names
@@ -170,6 +169,7 @@ plot_situations <- function(..., obs = NULL, obs_sd = NULL,
   p <- list()
   for (i in common_situations_models) {
     sim_situation <- formated_situation_list[[i]]
+    is_obs_sd <- "Obs_SD" %in% names(sim_situation)
     mixture <- detect_mixture(sim_situation)
     item_case <- detect_item_case(
       type, mixture, one_version, has_distinct_situations, overlap
@@ -186,22 +186,22 @@ plot_situations <- function(..., obs = NULL, obs_sd = NULL,
     p[[i]] <- switch(item_case,
       # Dynamic plots:
       "mixture_versions_overlap" =
-        plot_dynamic_mixture_versions_overlap(sim_situation, i,
+        plot_dynamic_mixture_versions_overlap(sim_situation, i, successive,
           title = plot_title
         ),
       "mixture_versions_no_overlap" =
-        plot_dynamic_mixture_versions(sim_situation, i, title = plot_title),
+        plot_dynamic_mixture_versions(sim_situation, i, successive, title = plot_title),
       "mixture_no_versions_overlap" =
-        plot_dynamic_mixture_overlap(sim_situation, i, title = plot_title),
-      "mixture_no_versions_no_overlap" = plot_dynamic_mixture(sim_situation, i,
+        plot_dynamic_mixture_overlap(sim_situation, i, successive, title = plot_title),
+      "mixture_no_versions_no_overlap" = plot_dynamic_mixture(sim_situation, i, successive,
         title = plot_title
       ),
       "non_mixture_versions_overlap" =
-        plot_dynamic_versions_overlap(sim_situation, i, title = plot_title),
+        plot_dynamic_versions_overlap(sim_situation, i, successive, title = plot_title),
       "non_mixture_versions_no_overlap" =
-        plot_dynamic_versions(sim_situation, i, title = plot_title),
+        plot_dynamic_versions(sim_situation, i, successive, title = plot_title),
       "non_mixture_no_versions_overlap" =
-        plot_dynamic_overlap(sim_situation, i, title = plot_title),
+        plot_dynamic_overlap(sim_situation, i, successive, title = plot_title),
       "non_mixture_no_versions_no_overlap" =
         plot_dynamic(sim_situation, i, successive, title = plot_title),
 

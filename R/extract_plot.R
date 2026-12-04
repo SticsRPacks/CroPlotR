@@ -74,6 +74,11 @@ extract_plot <- function(plot, var = NULL, situation = NULL, force = FALSE,
           ]
           ex[[name]]$data <- ex[[name]]$data %>%
             dplyr::filter(.data$var %in% selected_vars)
+          keep_layer <- vapply(ex[[name]]$layers, function(layer) {
+            reference <- layer$croplotr_fit_reference
+            is.null(reference) || has_scatter_fit(ex[[name]]$data, reference)
+          }, logical(1))
+          ex[[name]]$layers <- ex[[name]]$layers[keep_layer]
         } else {
           ex[[name]] <- ggplot2::ggplot() +
             ggplot2::theme_void()

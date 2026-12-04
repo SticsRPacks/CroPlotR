@@ -81,11 +81,11 @@ compute_axis_bounds <- function(df_data, reference_var, y_var_type, is_obs_sd) {
   if (is_obs_sd && reference_var == "Observed") {
     # Update xaxis min and max in case of addition of error bars
     df_min <- df_data %>%
-      mutate(barmin = .data$Observed - 2 * .data$Obs_SD) %>%
+      mutate(barmin = .data$Observed - 2 * dplyr::coalesce(.data$Obs_SD, 0)) %>%
       group_by(.data$var) %>%
       summarise(across(where(is.numeric), min))
     df_max <- df_data %>%
-      mutate(barmax = .data$Observed + 2 * .data$Obs_SD) %>%
+      mutate(barmax = .data$Observed + 2 * dplyr::coalesce(.data$Obs_SD, 0)) %>%
       group_by(.data$var) %>%
       summarise(across(where(is.numeric), max))
     xaxis_min <- df_min[["barmin"]] - 0.05 * df_min[["barmin"]]
@@ -248,6 +248,24 @@ add_obs_error_bars <- function(p, colour_factor = NULL) {
   return(p)
 }
 
+has_scatter_fit <- function(data, reference_var) {
+  groups <- data$var
+  if ("version" %in% names(data)) {
+    groups <- interaction(groups, data$version)
+  }
+  distinct_x <- tapply(data[[reference_var]], groups, dplyr::n_distinct, na.rm = TRUE)
+  any(distinct_x >= 2L, na.rm = TRUE)
+}
+
+# An entirely empty smoothing layer can fail with facetted position scales.
+scatter_fit <- function(data, reference_var, ...) {
+  if (has_scatter_fit(data, reference_var)) {
+    layer <- ggplot2::geom_smooth(...)
+    layer$croplotr_fit_reference <- reference_var
+    layer
+  }
+}
+
 #' @keywords internal
 #' @rdname specific_scatter_plots
 plot_scat_mixture_allsit <- function(df_data, sit, select_scat, shape_sit,
@@ -293,15 +311,15 @@ plot_scat_mixture_allsit <- function(df_data, sit, select_scat, shape_sit,
       intercept = 0, slope = ifelse(select_scat == "sim", 1, 0),
       color = "grey30", linetype = 2
     ) +
-    ggplot2::geom_smooth(
+    scatter_fit(
+      df_data, reference_var,
       ggplot2::aes(y = .data[[y_var_type]], x = .data[[reference_var]]),
       inherit.aes = FALSE,
       method = lm, color = "blue",
       se = FALSE, linewidth = 0.6, formula = y ~ x,
       fullrange = TRUE, na.rm = TRUE
     ) +
-    ggplot2::xlab(reference_var_name) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::xlab(reference_var_name)
 
   p <- p +
     ggplot2::ggtitle(title)
@@ -323,6 +341,15 @@ plot_scat_mixture_allsit <- function(df_data, sit, select_scat, shape_sit,
         max.overlaps = 100
       )
   }
+
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = c(
+      unique(paste(df_data$Dominance, ":", df_data$Plant)),
+      if (shape_sit %in% c("symbol", "group")) unique(df_data$sit_name)
+    )
+  )
 
   # Set same limits for x and y axis for sim VS obs scatter plots
   if (select_scat == "sim" && reference_var == "Observed") {
@@ -390,7 +417,8 @@ plot_scat_mixture_versions <- function(df_data, sit, select_scat, shape_sit,
       intercept = 0, slope = ifelse(select_scat == "sim", 1, 0),
       color = "grey30", linetype = 2
     ) +
-    ggplot2::geom_smooth(
+    scatter_fit(
+      df_data, reference_var,
       ggplot2::aes(
         y = .data[[y_var_type]], x = .data[[reference_var]],
         colour = as.factor(.data$version)
@@ -400,8 +428,7 @@ plot_scat_mixture_versions <- function(df_data, sit, select_scat, shape_sit,
       se = FALSE, linewidth = 0.6, formula = y ~ x,
       fullrange = TRUE, na.rm = TRUE
     ) +
-    ggplot2::xlab(reference_var_name) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::xlab(reference_var_name)
 
   p <- p + ggplot2::ggtitle(title)
 
@@ -429,6 +456,19 @@ plot_scat_mixture_versions <- function(df_data, sit, select_scat, shape_sit,
         max.overlaps = 100
       )
   }
+
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = c(
+      unique(df_data$version),
+      if (shape_sit %in% c("none", "txt")) {
+        unique(paste(df_data$Dominance, ":", df_data$Plant))
+      } else {
+        unique(df_data$sit_name)
+      }
+    )
+  )
 
   # Set same limits for x and y axis for sim VS obs scatter plots
   if (select_scat == "sim" && reference_var == "Observed") {
@@ -480,15 +520,15 @@ plot_scat_allsit <- function(df_data, sit, select_scat, shape_sit,
       intercept = 0, slope = ifelse(select_scat == "sim", 1, 0),
       color = "grey30", linetype = 2
     ) +
-    ggplot2::geom_smooth(
+    scatter_fit(
+      df_data, reference_var,
       ggplot2::aes(y = .data[[y_var_type]], x = .data[[reference_var]]),
       inherit.aes = FALSE,
       method = lm, color = "blue",
       se = FALSE, linewidth = 0.6, formula = y ~ x,
       fullrange = TRUE, na.rm = TRUE
     ) +
-    ggplot2::xlab(reference_var_name) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::xlab(reference_var_name)
 
   p <- p +
     ggplot2::ggtitle(title)
@@ -515,6 +555,14 @@ plot_scat_allsit <- function(df_data, sit, select_scat, shape_sit,
   if (shape_sit == "txt") {
     p <- p + ggrepel::geom_text_repel(max.overlaps = 100)
   }
+
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = if (shape_sit %in% c("symbol", "group")) {
+      unique(df_data$sit_name)
+    }
+  )
 
   # Set same limits for x and y axis for sim VS obs scatter plots
   if (select_scat == "sim" && reference_var == "Observed") {
@@ -567,7 +615,8 @@ plot_scat_versions_per_sit <- function(df_data,
       intercept = 0, slope = ifelse(select_scat == "sim", 1, 0),
       color = "grey30", linetype = 2
     ) +
-    ggplot2::geom_smooth(
+    scatter_fit(
+      df_data, reference_var,
       ggplot2::aes(
         y = .data[[y_var_type]], x = .data[[reference_var]],
         colour = as.factor(.data$version)
@@ -577,8 +626,7 @@ plot_scat_versions_per_sit <- function(df_data,
       se = FALSE, linewidth = 0.6, formula = y ~ x,
       fullrange = TRUE, na.rm = TRUE
     ) +
-    ggplot2::xlab(reference_var_name) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::xlab(reference_var_name)
 
   p <- p + ggplot2::ggtitle(title)
   if (shape_sit == "txt") {
@@ -605,6 +653,12 @@ plot_scat_versions_per_sit <- function(df_data,
   }
 
   p <- p + ggplot2::theme(aspect.ratio = 1)
+
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = unique(df_data$version)
+  )
 
   # Set same limits for x and y axis for sim VS obs scatter plots
   if (select_scat == "sim" && reference_var == "Observed") {
@@ -670,7 +724,8 @@ plot_scat_versions_allsit <- function(df_data,
       intercept = 0, slope = ifelse(select_scat == "sim", 1, 0),
       color = "grey30", linetype = 2
     ) +
-    ggplot2::geom_smooth(
+    scatter_fit(
+      df_data, reference_var,
       ggplot2::aes(
         y = .data[[y_var_type]], x = .data[[reference_var]],
         colour = as.factor(.data$version)
@@ -680,8 +735,7 @@ plot_scat_versions_allsit <- function(df_data,
       se = FALSE, linewidth = 0.6, formula = y ~ x,
       fullrange = TRUE, na.rm = TRUE
     ) +
-    ggplot2::xlab(reference_var_name) +
-    ggplot2::facet_wrap(~ .data$var, scales = "free")
+    ggplot2::xlab(reference_var_name)
 
   p <- p + ggplot2::ggtitle(title)
 
@@ -707,6 +761,15 @@ plot_scat_versions_allsit <- function(df_data,
         max.overlaps = 100
       )
   }
+
+  p <- add_facet_wrap(
+    p,
+    var = "var", scales = "free",
+    legend_labels = c(
+      unique(df_data$version),
+      if (shape_sit %in% c("symbol", "group")) unique(df_data$sit_name)
+    )
+  )
 
   # Set same limits for x and y axis for sim VS obs scatter plots
   if (select_scat == "sim" && reference_var == "Observed") {

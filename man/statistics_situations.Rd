@@ -19,7 +19,8 @@ named list of \code{data.frame} for each situation.
 See examples.}
 
 \item{obs}{A list (each element= situation) of observations \code{data.frame}s
-(named by situation)}
+(named by situation), or \code{NULL} (default) to compute only the statistics
+that need no observations (see details).}
 
 \item{stat}{A character vector of required statistics, "all" for all, or any
 of \code{\link[=predictor_assessment]{predictor_assessment()}} (e.g. \code{"n"} or \code{"RMSE"}, or both \code{c("n", "RMSE")}).}
@@ -40,6 +41,12 @@ A \code{\link[tibble:as_tibble]{tibble::as_tibble()}} with statistics grouped by
 Compute statistics for simulations of one or several situations
 with its observations, eventually grouped by a model version
 (or any group actually).
+}
+\details{
+Without observations (\code{obs = NULL}), only the statistics that use
+the simulated values alone are computed (\code{mean_sim}, \code{sd_sim}, \code{CV_sim}),
+on all simulated dates. With observations, they are computed only on the
+dates with observations, so both results are not comparable.
 }
 \seealso{
 All the functions used to compute the statistics:

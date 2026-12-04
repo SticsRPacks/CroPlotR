@@ -131,10 +131,6 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
     melt_vars <- "Date"
   }
 
-  if (!is.null(successive)) {
-    melt_vars <- c(melt_vars, "succession_date")
-  }
-
   if ("sit_name" %in% colnames(sim)) {
     melt_vars <- c(melt_vars, "sit_name")
   }
@@ -149,6 +145,10 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
     melt_vars_sim <- c(melt_vars, "version")
   } else {
     melt_vars_sim <- melt_vars
+  }
+  # and succession_date is only included in sim
+  if (!is.null(successive)) {
+    melt_vars_sim <- c(melt_vars_sim, "succession_date")
   }
 
   # Identify which columns are character vectors:
@@ -217,12 +217,12 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
       }
       for (d in double) {
         to_replace <- colnames(obs)[which(o_lower == d)]
-        obs[which(is.na(obs[, to_replace[1]])), to_replace[1], drop = TRUE] <-
+        obs[which(is.na(obs[, to_replace[1]])), to_replace[1]] <-
           obs[which(is.na(obs[, to_replace[1]])), to_replace[2], drop = TRUE]
-        if (is_obs_sd) {
-          obs_sd[which(is.na(obs_sd[, to_replace[1]])),
-            to_replace[1],
-            drop = TRUE
+        if (is_obs_sd && all(to_replace[1:2] %in% names(obs_sd))) {
+          obs_sd[
+            which(is.na(obs_sd[, to_replace[1]])),
+            to_replace[1]
           ] <-
             obs_sd[
               which(is.na(obs_sd[, to_replace[1]])), to_replace[2],
@@ -243,7 +243,7 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
     ind <- colnames(obs)[which(o_lower %in% inter)]
     obs <- obs[, ind]
     if (is_obs_sd) {
-      obs_sd <- obs_sd[, ind]
+      obs_sd <- obs_sd[, intersect(ind, names(obs_sd)), drop = FALSE]
     }
     # protection for call to summary (no sit_name):
     if ("sit_name" %in% names(obs)) {
@@ -353,11 +353,19 @@ format_cropr <- function(sim, obs = NULL, obs_sd = NULL,
       dplyr::select(-tidyselect::any_of(rem_vars)) %>%
       reshape2::melt(id.vars = melt_vars, na.rm = TRUE, value.name = "Observed")
 
+    sd_vars <- intersect(
+      setdiff(names(obs_sd), c(melt_vars, rem_vars)),
+      as.character(obs$variable)
+    )
+    is_obs_sd <- is_obs_sd && length(sd_vars) > 0L
     if (is_obs_sd) {
       obs_sd <-
         obs_sd %>%
         dplyr::select(-tidyselect::any_of(rem_vars)) %>%
-        reshape2::melt(id.vars = melt_vars, na.rm = TRUE, value.name = "Obs_SD")
+        reshape2::melt(
+          id.vars = melt_vars, measure.vars = sd_vars,
+          na.rm = TRUE, value.name = "Obs_SD"
+        )
     }
 
     if (select_dyn == "obs" || select_dyn == "common" || type == "scatter") {
