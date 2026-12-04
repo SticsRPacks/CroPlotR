@@ -1,11 +1,12 @@
 test_that("a single matched observation renders without a regression", {
   dates <- as.Date("2024-01-01") + 0:2
-  sim <- structure(list(Field = data.frame(Date = dates, nitrogen = 1:3)),
+  sim <- structure(list(Field = data.frame(Date = dates, AZnit_5 = 1:3)),
                    class = "cropr_simulation")
-  obs <- list(Field = data.frame(Date = dates[2], nitrogen = 2))
+  obs <- list(Field = data.frame(Date = dates[2], AZnit_5 = 2))
 
-  p <- plot(sim, obs = obs, type = "scatter")[[1]]
+  p <- plot(sim, obs = obs, type = "scatter", var = "AZnit(5)")[[1]]
   built <- ggplot2::ggplot_build(p)
+  expect_identical(as.character(built$layout$layout$var), "AZnit_5")
   expect_equal(nrow(built$data[[1]]), 1L)
   expect_false(any(vapply(p$layers, function(layer) {
     inherits(layer$stat, "StatSmooth")
