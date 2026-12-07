@@ -2,35 +2,39 @@
 % Please edit documentation in R/cropr_bind_split.R
 \name{bind_rows}
 \alias{bind_rows}
-\title{Bind simulation list into dataframe}
+\title{Bind simulation or observation list into dataframe}
 \usage{
 bind_rows(..., .id = NULL)
 }
 \arguments{
-\item{...}{Simulation outputs in Cropr format, \emph{i.e.} a named list of
-\code{data.frame}
-for each situation.}
+\item{...}{Simulation or observation outputs in Cropr format, \emph{i.e.} a named
+list of \code{data.frame} for each situation, or any input accepted by
+\code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}.}
 
 \item{.id}{Name of the column in the new dataframe that identifies the origin
-of each row. If \code{...} is a simulation output, it is set to "situation" by
-default.}
+of each row. If the first argument is of class \code{cropr_simulation} or
+\code{cropr_observation}, it is set to "situation" by default.}
 }
 \value{
-A single data.frame or tibble binding the rows of all data.Frames or
-tibbles included in sim
+A single data.frame or tibble binding the rows of all data.frames or
+tibbles included in the list
 }
 \description{
-Bind simulations list with different situations into a single
-dataframe
+Bind a list of simulations or observations with different
+situations into a single dataframe
 }
 \details{
-If \code{...} is not of class \code{cropr_simulation}, it uses the regular
-function from \code{dplyr}. See \emph{e.g.} \code{\link[SticsRFiles:get_sim]{SticsRFiles::get_sim()}} for an example
-output format.
+If the first argument in \code{...} is of class \code{cropr_simulation} or
+\code{cropr_observation}, only this argument is used (any other is ignored) and
+its list is bound into a single data.frame. Otherwise, it uses the regular
+function from \code{dplyr}. See \emph{e.g.} \code{\link[SticsRFiles:get_sim]{SticsRFiles::get_sim()}} for an
+example output format.
 }
 \note{
-You can perform the same for observations with the following:
-\code{bind_rows(obs, .id = "situation")}.
+A list of observations without the \code{cropr_observation} class (\emph{e.g.}
+a plain named list) goes through \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}, so \code{.id} must be
+given explicitly: \code{bind_rows(obs, .id = "situation")}. Use
+\code{\link[=split_df2obs]{split_df2obs()}} to get a list with this class.
 }
 \examples{
 \dontrun{
@@ -48,5 +52,5 @@ bind_rows(sim)
 }
 }
 \seealso{
-split_df2sim
+split_df2sim, split_df2obs
 }

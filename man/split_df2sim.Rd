@@ -8,17 +8,16 @@ split_df2sim(df, add_cropr_attr = TRUE)
 }
 \arguments{
 \item{df}{A single data.frame or tibble containing simulation results
-(as created by \code{bind_rows_sim}).
+(as created by \code{\link[=bind_rows]{bind_rows()}}).
 MUST include \code{Date}and \code{situation} columns.}
 
-\item{add_cropr_attr}{A logical to indicate if the cropr_simulation attribute
-must be added to the resulting variable
-Set FALSE if you apply the function to observed data,
-TRUE otherwise (optional, default value = TRUE).}
+\item{add_cropr_attr}{A logical to indicate if the \code{cropr_simulation} class
+must be added to the resulting variable (optional, default value = TRUE).
+For observed data, use \code{\link[=split_df2obs]{split_df2obs()}} instead.}
 }
 \value{
-A named list of \code{data.frame} for each situation, having the attribute
-cropr_simulation.
+A named list of \code{data.frame} for each situation, having the class
+\code{cropr_simulation}.
 }
 \description{
 Split a row-binded data.frame (or tibble) into a Cropr format
@@ -41,5 +40,5 @@ split_df2sim(df)
 }
 }
 \seealso{
-bind_rows
+bind_rows, split_df2obs
 }

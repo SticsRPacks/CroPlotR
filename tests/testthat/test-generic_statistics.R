@@ -178,6 +178,58 @@ test_that("statistics summary: no obs with explicit stats", {
   expect_no_warning(summary(sim, stats = "all", verbose = FALSE))
 })
 
+test_that("statistics summary: observations only", {
+  obs_only <- c("n_obs", "mean_obs", "sd_obs", "CV_obs")
+  obs_c <- obs
+  class(obs_c) <- "cropr_observation"
+
+  ## per situation
+  df_stats <- summary(obs_c, all_situations = FALSE, verbose = FALSE)
+  expect_s3_class(df_stats, "statistics")
+  expect_equal(
+    colnames(df_stats),
+    c("group", "situation", "variable", obs_only)
+  )
+  expect_equal(unique(df_stats$group), "Version_1")
+  expect_equal(unique(df_stats$situation), names(obs))
+
+  # computed on all observed dates:
+  pea <- df_stats[df_stats$situation == "SC_Pea_2005-2006_N0" &
+    df_stats$variable == "lai_n", ]
+  pea_lai <- obs$`SC_Pea_2005-2006_N0`$lai_n
+  expect_equal(pea$n_obs, sum(!is.na(pea_lai)))
+  expect_equal(pea$mean_obs, mean(pea_lai, na.rm = TRUE))
+  expect_equal(pea$sd_obs, sd(pea_lai, na.rm = TRUE))
+
+  ## all situations, two groups
+  df_stats <- summary(obs1 = obs_c, obs2 = obs_c, verbose = FALSE)
+  expect_equal(unique(df_stats$situation), "all_situations")
+  expect_equal(unique(df_stats$group), c("obs1", "obs2"))
+  all_lai <- unlist(lapply(obs, function(x) x$lai_n))
+  expect_equal(
+    df_stats$mean_obs[df_stats$group == "obs1" & df_stats$variable == "lai_n"],
+    mean(all_lai, na.rm = TRUE)
+  )
+
+  ## statistics that need simulations are dropped with a warning
+  expect_warning(
+    df_stats <- summary(obs_c, stats = c("mean_obs", "RMSE")),
+    "cannot be computed"
+  )
+  expect_equal(
+    colnames(df_stats),
+    c("group", "situation", "variable", "mean_obs")
+  )
+  expect_no_warning(summary(obs_c, stats = "all", verbose = FALSE))
+
+  # works with split_df2obs():
+  obs_split <- split_df2obs(bind_rows(obs, .id = "situation"))
+  expect_equal(
+    summary(obs_split, verbose = FALSE)$mean_obs,
+    summary(obs_c, verbose = FALSE)$mean_obs
+  )
+})
+
 if (as.integer(R.version$major) < 4) {
   # IF R version is lower than 4.0.0, use stringsAsFactors = FALSE to match the
   # reference produced with R >= 4.0.0 with stringsAsFactors = FALSE as default
