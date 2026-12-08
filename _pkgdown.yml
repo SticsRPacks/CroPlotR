@@ -1,0 +1,17 @@
+url: https://sticsrpacks.github.io/CroPlotR/
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+articles:
+- title: Working with crop model outputs
+  navbar: ~
+  contents:
+  - time-series
+  - model-comparison
+  - performance
+  - customise-plots
+news:
+  # NEWS.md already gives the release dates.
+  cran_dates: false
